@@ -17,21 +17,21 @@ test_that("as_openair spreads parameters into openair-named columns", {
 
   expect_s3_class(wide, "tbl_df")
   expect_equal(nrow(wide), 2L)
-  expect_equal(names(wide), c("date", "site", "site_id", "pm2.5", "ws", "wd"))
-  expect_equal(wide$pm2.5, c(12.3, NA))
+  expect_equal(names(wide), c("date", "site", "site_id", "pm25", "ws", "wd"))
+  expect_equal(wide$pm25, c(12.3, NA))
   expect_equal(wide$ws, c(2.1, 3.4))
   expect_equal(wide$wd, c(180, 200))
   expect_equal(wide$site, c("Rozelle", "Rozelle"))
 })
 
-test_that("as_openair keeps raw codes when rename = FALSE", {
+test_that("as_openair lower-cases raw codes when rename = FALSE", {
   wide <- as_openair(long_obs(), rename = FALSE)
-  expect_equal(names(wide), c("date", "site", "site_id", "PM2.5", "WSP", "WDR"))
+  expect_equal(names(wide), c("date", "site", "site_id", "pm25", "wsp", "wdr"))
 })
 
 test_that("as_openair attaches a units attribute keyed by column name", {
   units <- attr(as_openair(long_obs()), "units")
-  expect_equal(units[["pm2.5"]], "ug/m3")
+  expect_equal(units[["pm25"]], "ug/m3")
   expect_equal(units[["ws"]], "m/s")
   expect_equal(units[["wd"]], "deg")
 })
@@ -78,7 +78,9 @@ test_that("as_openair validates its input", {
   expect_error(as_openair(tibble::tibble(x = 1)), "missing column")
 })
 
-test_that("unknown parameter codes lower-case rather than collide", {
-  expect_equal(DPE:::.openair_colname(c("PM10", "PM10d", "TSPd")),
-               c("pm10", "pm10d", "tspd"))
+test_that("codes are cleaned to lower case without dots and stay distinct", {
+  expect_equal(DPE:::.openair_colname(c("PM10", "PM10d", "TSPd", "PM2.5")),
+               c("pm10", "pm10d", "tspd", "pm25"))
+  expect_equal(DPE:::.clean_name(c("PM2.5", "WSP", "air_temp")),
+               c("pm25", "wsp", "air_temp"))
 })

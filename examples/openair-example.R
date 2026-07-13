@@ -5,7 +5,7 @@
 library(openair)
 
 # One call: download hourly PM2.5 + wind, already reshaped for openair.
-# Columns come back openair-named: date, site, site_id, pm2.5, ws, wd.
+# Columns come back openair-named and lower-cased: date, site, site_id, pm25, ws, wd.
 aq <- get_openair(
   sites      = "Rozelle",
   parameters = c("PM2.5", "WSP", "WDR"),
@@ -17,9 +17,9 @@ aq
 attr(aq, "units")   # named units, keyed by the openair column names
 
 # Drop straight into openair - no renaming, no reshaping needed.
-polarPlot(aq, pollutant = "pm2.5")
-pollutionRose(aq, pollutant = "pm2.5")
-timeVariation(aq, pollutant = "pm2.5")
+polarPlot(aq, pollutant = "pm25")
+pollutionRose(aq, pollutant = "pm25")
+timeVariation(aq, pollutant = "pm25")
 
 
 # --- Same thing in two steps, if you already have the long tibble ----------
@@ -32,4 +32,4 @@ obs <- get_observations(
 aq2 <- as_openair(obs)
 
 # Two sites -> a `site` column, so openair can split by it.
-timeVariation(aq2, pollutant = "pm2.5", type = "site")
+timeVariation(aq2, pollutant = "pm25", type = "site")
