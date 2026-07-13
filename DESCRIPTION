@@ -1,0 +1,28 @@
+Package: DPE
+Title: Download NSW Air Quality Data from the DPIE Air Quality API
+Version: 0.1.0
+Authors@R:
+    person("James", "Enright", email = "jamesenright43@gmail.com",
+           role = c("aut", "cre"))
+Description: A lightweight client for the New South Wales Department of Planning,
+    Industry and Environment (DPIE) Air Quality Application Programming
+    Interface (API). Provides functions to list monitoring sites and measured
+    parameters, and to download air quality and meteorological observations by
+    selecting stations (by numeric ID or by name), pollutants and a date range.
+    Observations are returned as an analysis-ready tibble.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+URL: https://data.airquality.nsw.gov.au/docs/index.html
+Imports:
+    httr2,
+    tibble,
+    rlang
+Suggests:
+    openair,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Depends:
+    R (>= 4.1)

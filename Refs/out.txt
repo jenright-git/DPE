@@ -1,0 +1,1282 @@
+DEPARTMENT OF PLANNING, INDUSTRY & ENVIRONMENT
+
+Air Quality
+Application Programming
+Interface (API)
+User Guide
+
+Climate & Atmospheric Science Branch
+
+environment.nsw.gov.au
+© 2021 State of NSW and Department of Planning, Industry and Environment
+With the exception of photographs, the State of NSW and Department of Planning, Industry
+and Environment are pleased to allow this material to be reproduced in whole or in part for
+educational and non-commercial use, provided the meaning is unchanged and its source,
+publisher and authorship are acknowledged. Specific permission is required for the
+reproduction of photographs.
+The Department of Planning, Industry and Environment (DPIE) has compiled this report in
+good faith, exercising all due care and attention. No representation is made about the
+accuracy, completeness or suitability of the information in this publication for any particular
+purpose. DPIE shall not be liable for any damage which may occur to any person or
+organisation taking action or not on the basis of this publication. Readers should seek
+appropriate advice when applying the information to their specific needs.
+All content in this publication is owned by DPIE and is protected by Crown Copyright, unless
+credited otherwise. It is licensed under the Creative Commons Attribution 4.0 International
+(CC BY 4.0), subject to the exemptions contained in the licence. The legal code for the
+licence is available at Creative Commons.
+DPIE asserts the right to be attributed as author of the original material in the following
+manner: © State of New South Wales and Department of Planning, Industry and
+Environment 2021.
+Cover photo: Darling River campground (Yapara Paaka Thuru), Toorale National Park.
+Joshua Smith/DPIE
+
+Published by:
+Environment, Energy and Science
+Department of Planning, Industry and Environment
+4 Parramatta Square, 12 Darcy Street, Parramatta NSW 2150
+Phone: +61 2 9995 5000 (switchboard)
+Phone: 1300 361 967 (Environment, Energy and Science enquiries)
+TTY users: phone 133 677, then ask for 1300 361 967
+Speak and listen users: phone 1300 555 727, then ask for 1300 361 967
+Email: info@environment.nsw.gov.au
+Website: www.environment.nsw.gov.au
+Report pollution and environmental incidents
+Environment Line: 131 555 (NSW only) or info@environment.nsw.gov.au
+See also www.environment.nsw.gov.au
+ISBN 978 1 922318 71 8
+EES 2021/0346
+First published in June 2020; second edition published in August 2021
+
+Find out more about your environment at:
+
+www.environment.nsw.gov.au
+Contents
+
+1. Scope                                                              1
+
+2. Introduction                                                       1
+
+3. Overview of the DPIE Air Quality API data service                  2
+
+3.1 Air Quality API data sets                                         2
+
+4. Search and retrieve air quality data using Air Quality Data API
+
+website (swagger)                                                     3
+
+4.1 Setting up a query in the Air Quality Data API website (swagger)  4
+
+5. Search and retrieve air quality data using Excel and API           19
+
+5.1 Setting up a Power Query in Excel using the API                   19
+
+6. Search and retrieve air quality data using the R programming
+
+language and API                                                      36
+
+6.1 Deploying the API using the R programming language                36
+
+7. Search and retrieve air quality data using Python programming
+
+language and API                                                      41
+
+7.1 Deploying the API using the Python programming language           41
+
+8. Appendix 1: worked examples Extract Historical air quality data
+
+using Excel and API                                                   47
+
+8.1 Example 1                                                         47
+
+8.2 Example 2                                                         48
+
+9. Appendix 2: worked examples Extract Historical air quality data
+
+using R programming language and API                                  49
+
+9.1 Example 1.                                                        49
+
+9.2 Example 2                                                         51
+
+10. Appendix 3: worked examples Extract Historical air quality data
+
+using Python programming language and API                             53
+
+10.1 Example 1.                                                       53
+
+10.2 Example 2                                                        55
+
+11. Appendix 4: Data dictionary for air quality data                  57
+
+                               iii
+List of tables
+
+Table 1   Category and Subcategory combinations                  35
+
+Table 2   Air Quality data set and descriptions                  57
+
+List of figures
+
+Figure 1  Air Quality API Architecture                           2
+Figure 2
+Figure 3  Air Quality Data API - swagger                         3
+Figure 4
+Figure 5  Screenshot of Air Quality Data API website (swagger) interface 4
+
+          Excel ­ Enable all Data Connections (not recommended)  19
+
+          Excel ­ Blank query                                    20
+
+                               iv
+                                   Air Quality Application Programming Interface (API) User Guide
+
+1. Scope
+
+This document describes the process for searching and retrieving Department of Planning,
+Industry and Environment (DPIE) air quality, meteorological and monitoring site data from the
+DPIE Azure Cloud Data Warehouse using an Application Programming Interface (API) data
+service and:
+· Excel Power Query
+· R programming language
+· Python programming language
+Although this document describes how to extract DPIE air quality data using the Air Quality API
+and Excel software, R and Python programming languages, the main purpose of an API is to
+connect software applications and stream data.
+
+2. Introduction
+
+Currently the DPIE Air Quality webpages provide a facility to search and retrieve static air
+quality data. Manual intervention is required to retrieve data from the DPIE Air Quality web site.
+The DPIE Air Quality API is a data service providing an open access Application Programming
+Interface (API), to enable IT application developers and end-users to integrate current real-time
+and historical DPIE air quality data, with a variety of software applications.
+The scope of applications for which the DPIE Air Quality API data service can provide data for,
+spans the full breadth of potential uses, from mobile apps, organisational decision-management
+business systems to dynamic streaming of online air quality data as outlined in Figure 1.
+The DPIE Air Quality API data service does not replace the existing DPIE air quality search and
+retrieve facility, as it is intended for use by software applications, not as a user interface. The
+DPIE air quality data available through the API, has been fully quality assured, in accordance
+with DPIE quality assurance procedures.
+Further air quality information in relation to air quality data and monitoring sites can be found on
+the DPIE Air Quality web site:
+https://www.environment.nsw.gov.au/topics/air
+
+This Air Quality Application Interface (API) User Guide is an updated version to the document
+issued in June 2020. The main change has been the replacement of Air Quality Index (AQI)
+with Air Quality Categories (AQC). This has resulted in Air Quality Index values being removed
+from the Air Quality API. The reason for the implementation of Air Quality Categories can be
+found on the DPIE Air Quality web site:
+https://www.environment.nsw.gov.au/topics/air/understanding-air-quality-data/air-quality-
+categories
+
+                                                                             1
+                                   Air Quality Application Programming Interface (API) User Guide
+
+3. Overview of the DPIE Air Quality API data
+     service
+
+The DPIE Air Quality API (the API) data service provides a standardised RESTful
+(REpresentational State Transfer) protocol for searching and retrieving data. The Air Quality
+API architecture is shown in Figure 1. The Client software applications is not exhaustive and is
+only provided as an example.
+
+Figure 1  Air Quality API Architecture
+
+3.1 Air Quality API data sets
+
+The Air Quality API provides three data end-points (data sets):
+
+1. Sites
+     Monitoring site data including the site name, longitude, latitude and region.
+           (url = "https://data.airquality.nsw.gov.au/api/Data/get_SiteDetails")
+
+2. Parameters
+     Details the air pollutants and meteorological parameters, monitored by the DPIE including
+     parameter averaging periods and exceedances.
+           (url = "https://data.airquality.nsw.gov.au/api/Data/get_ParameterDetails")
+
+3. Observations
+     Air quality and meteorological observational data collected from the air quality monitoring
+     network, can be searched and downloaded as current real-time hourly data or as historical
+     data. Current observational data is refreshed every hour.
+           (url = "https://data.airquality.nsw.gov.au/api/Data/get_Observations")
+
+                                        2
+                                   Air Quality Application Programming Interface (API) User Guide
+
+4. Search and retrieve air quality data using Air
+     Quality Data API website (swagger)
+
+The DPIE API web service can be used by a variety of third-party software applications as
+identified in Figure 1, to search and retrieve DPIE air quality data. The following outlines how to
+use the Air Quality Data API website (swagger) (below) to search and retrieve air quality and
+related data stored in the DPIE Azure Cloud Data Warehouse. The data is returned as a json
+file format.
+
+To go to the Air Quality Data API website (swagger) click on the link below:
+https://data.airquality.nsw.gov.au/docs/index.html
+
+Figure 2  Air Quality Data API - swagger
+
+The Air Quality API provides three data sets:
+
+· Site details data
+· Parameter details data
+· Observational data. The observational data can be extracted as current real-time hourly
+
+     data or as historical data by querying data through the body command.
+
+The information under Models provides details on what data is retrieved from Sites, Parameters
+and Observations API. This is also a Data Dictionary which details the technical details of the
+API.
+
+                                          3
+                                   Air Quality Application Programming Interface (API) User Guide
+
+4.1 Setting up a query in the Air Quality Data API website
+      (swagger)
+
+The Air Quality Data API website (swagger) provides three data sets:
+· Site details data
+· Parameter details data
+· Observational data.
+
+     The observational data can be extracted as current real-time hourly data or as historical
+     data by querying data through the body query command.
+A screenshot of the Air Quality Data API website (swagger) interface is below:
+
+Figure 3  Screenshot of Air Quality Data API website (swagger) interface
+
+The Site Details and Parameter Details can also be queried through the body command in the
+body query command. However, since this is static data it is easier to search and filter using a
+third-party application like Excel. Using the body query command to filter site and parameter
+details, is not possible in the Air Quality Data API website
+
+The get_SiteDetails and get_ParameterDetails use the GET method to retrieve data.
+The get_Observations use the POST method to retrieve data.
+
+          4
+                                   Air Quality Application Programming Interface (API) User Guide
+
+4.1.1 Extract Monitoring Site data using the Air Quality Data API website
+        (swagger)
+
+The following instructions outline how to extract air quality monitoring Site data from the DPIE
+Azure Cloud Data Warehouse using the Air Quality API website. It is not possible to add
+parameters to filter the Site data.
+
+1. Click on the GET button.
+
+2. Click on Try it out
+3. Click on Execute.
+
+                                                                             5
+                                   Air Quality Application Programming Interface (API) User Guide
+
+4. Click on Download.
+
+                                                                             6
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5. Click on response.json.
+
+6. Save response.json.
+
+To import a .json file into Excel
+1. Data/Get Data/From File/From JSON
+
+2. Get response.json file.
+
+3. Click on To Table.
+4. Click on OK
+
+                                                                             7
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5. Click on the double headed arrow to expand the record set
+                                   .
+
+6. Click OK
+7. Click Close & Load. The data is imported into the Excel worksheet.
+
+4.1.2 Extract Parameter data using the Air Quality Data API website
+
+The following instructions outline how to Parameter data from the DPIE Azure Cloud Data
+Warehouse using the Air Quality API website. It is not possible to add parameters to filter the
+Parameter data.
+
+1. Click on the GET button.
+
+2. Click on Try it out.
+3. Click on Execute.
+
+                                                                             8
+                                   Air Quality Application Programming Interface (API) User Guide
+
+4. Click on Download.
+
+                                                                             9
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5. Click on response.json.
+
+6. Save response.json.
+
+Importing a .json file into Excel
+See: To import a .json file into Excel.
+
+                                                                            10
+                                   Air Quality Application Programming Interface (API) User Guide
+
+4.1.3 Extract Current Observed air quality data using the Air Quality Data
+        API website.
+
+The following instructions outline how to extract current observed real time hourly air quality
+data from the DPIE Azure Cloud Data Warehouse using the Air Quality API website.
+
+1. Click on the POST button.
+
+    Note the Observations API has parameters (in the black rectangle).
+    The query is an example.
+    The query extracts PM10 hourly averages for 24 hour rolling average derived from 1 hour
+    average for Aberdeen (336), Bulga (4330), Camberwell (2330), Jerry's Plains (7330),
+    Maison Dieu (3330), Merriwa (329), Mount Thorley (5330) for the previous 2 days.
+2. Click on Try it out
+3. Edit the query in the Example value field.
+    To get current observed real time hourly data the body command is equal to empty
+    quotations (body = "",).
+4. Click on Execute
+
+                                                                            11
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5. Click on Download.
+
+                                                                            12
+                                   Air Quality Application Programming Interface (API) User Guide
+
+6. Click on response.json.
+7. Save response.json.
+
+                                                                            13
+                                   Air Quality Application Programming Interface (API) User Guide
+
+8. Import response.json into Excel (screenshot below)
+
+Importing a .json file into Excel
+See: To import a .json file into Excel.
+
+                                                                            14
+                                   Air Quality Application Programming Interface (API) User Guide
+
+4.1.4 Extract Historical air quality data using the Air Quality Data API
+        website.
+
+The following instructions outline how to extract historical air quality data from the DPIE Azure
+Cloud Data Warehouse using the Air Quality API website.
+
+1. Click on the POST button.
+
+         Note: the Observations API has parameters. (in the black rectangle)
+         The query is an example of extracting historical air quality data.
+         The query extracts PM10 hourly averages for 24 hour rolling average derived from 1
+         hour average for Aberdeen (336), Bulga (4330), Camberwell (2330), Jerry's Plains
+         (7330), Maison Dieu (3330), Merriwa (329), Mount Thorley (5330) for the previous 2
+         days.
+         Note: the parameter body query command has only single quotes. Excel Power query
+         has double quotes.
+2. Click on Try it out
+3. Click on Execute.
+
+                                                                            15
+                                   Air Quality Application Programming Interface (API) User Guide
+
+4. Click on Download.
+
+                                                                            16
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5. Click on response.json.
+6. Save response.json.
+
+                                                                            17
+                                   Air Quality Application Programming Interface (API) User Guide
+
+7. Import response.json into Excel (screenshot below)
+
+Importing a .json file into Excel
+See: To import a .json file into Excel.
+
+                                                                            18
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5. Search and retrieve air quality data using
+     Excel and API
+
+The DPIE Air Quality API data service can be used by a variety of third-party software
+applications as identified in Figure 1, to search and retrieve DPIE air quality data. The following
+instructions outline how to deploy the API using Excel Power Query to search and retrieve air
+quality and related data stored in the DPIE Azure Cloud Data Warehouse. The remainder of
+
+Section 5 is in the downloadable air-quality-api-excel-power-query.xlsx Excel
+
+file, if you do not want to go through the set-up.
+
+5.1 Setting up a Power Query in Excel using the API
+
+The API provides three data sets:
+
+· Site details data
+· Parameter details data
+· Observational data. The observational data can be extracted as current real-time hourly
+
+     data or as historical data by querying data through the body command in the power query.
+
+The Site details and Parameter details can also be queried through the body command in the
+Power Query in Excel. However, since this is primarily static data it is easier to search using the
+filter in Excel. Using the body command to filter Site and Parameter details, will not be
+considered in this document.
+
+Before extracting air quality data, using Excel and the API
+
+1. Open a blank workbook in Excel.
+2. Go to File, Options and Trust Centre.
+3. Click on the Trust Centre Settings button.
+4. Set the Trust Centre settings by clicking the radio button next to Enable all Data
+
+    Connections (not recommended) as shown in Figure 4. This enables Excel to connect to the
+    API.
+
+Figure 4  Excel ­ Enable all Data Connections (not recommended)
+
+          19
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5.1.1 Extract Monitoring Site data using Excel and API
+
+The following instructions outline how to extract monitoring site data from the DPIE Azure Cloud
+Data Warehouse using Excel Power Query and the DPIE Air Quality API.
+1. Open a blank Excel workbook.
+2. Click on Data on the menu bar
+3. Select Get Data.
+4. Select From Other Sources.
+5. Select then Blank Query. See Figure 5 below.
+
+Figure 5  Excel ­ Blank query
+
+6. The Power Query Editor opens.
+7. Click on Advanced Editor.
+
+                                                                            20
+                                   Air Quality Application Programming Interface (API) User Guide
+
+8. Remove paragraph markers from this document by going to File/Options/Display and
+    unselecting Show all formatting marks. (you need to do this since the Power Query Editor
+    cannot interpret paragraph markers).
+
+9. Copy and paste the code below into Query 1. Copy the code between the horizontal lines
+    below.
+
+_________________________________________________________________________
+let
+
+   Source =
+   Json.Document(Web.Contents("https://data.airquality.nsw.gov.au/api/D
+   ata/get_SiteDetails")),
+   #"Converted to Table" = Table.FromList(Source,
+   Splitter.SplitByNothing(), null, null, ExtraValues.Error),
+   #"Expanded Column1" = Table.ExpandRecordColumn(#"Converted to
+   Table", "Column1", {"Site_Id", "SiteName", "Longitude", "Latitude",
+   "Region"}, {"Column1.Site_Id", "Column1.SiteName",
+   "Column1.Longitude", "Column1.Latitude", "Column1.Region"})
+in
+   #"Expanded Column1"
+_________________________________________________________________________
+
+                                                                            21
+                                   Air Quality Application Programming Interface (API) User Guide
+
+10. Click on Done.
+11. The Site details data are extracted into the Excel Power Query Editor.
+
+                                                                            22
+                                   Air Quality Application Programming Interface (API) User Guide
+
+12. Click on Close & Load. The Site Details data are extracted into an Excel worksheet.
+
+                                                                            23
+                                   Air Quality Application Programming Interface (API) User Guide
+
+13. Change the name of Query1 and Sheet1 to SiteDetails. This is the name in the air-
+    quality-api-excel-power-query.xlsx Excel workbook.
+
+                                                                            24
+                                   Air Quality Application Programming Interface (API) User Guide
+
+14. To refresh the data, go to Data/RefreshAll/Refresh.
+
+                                                                            25
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5.1.2 Extract Parameter data using Excel and API
+
+The following instructions outline how to extract Parameter data from the DPIE Azure Cloud
+Data Warehouse using Excel Power Query and the DPIE API.
+1. Create a new blank query by following the procedure as described in section 5.1.1, up to
+
+    after clicking on the Advanced editor.
+2. Replace the code in Query 1 with the code below: (remove paragraph markers)
+3. Copy the code between the horizontal lines below.
+
+_________________________________________________________________________
+let
+
+   Source =
+   Json.Document(Web.Contents("https://data.airquality.nsw.gov.au/api/D
+   ata/get_ParameterDetails")),
+   #"Converted to Table" = Table.FromList(Source,
+   Splitter.SplitByNothing(), null, null, ExtraValues.Error),
+   #"Expanded Column1" = Table.ExpandRecordColumn(#"Converted to
+   Table", "Column1", {"ParameterCode", "ParameterDescription",
+   "Units", "UnitsDescription", "Category", "SubCategory",
+   "Frequency"}, {"Column1.ParameterCode",
+   "Column1.ParameterDescription", "Column1.Units",
+   "Column1.UnitsDescription", "Column1.Category",
+   "Column1.SubCategory", "Column1.Frequency"})
+in
+   #"Expanded Column1"
+_________________________________________________________________________
+
+4. Click on Done.
+5. The Parameter details data are extracted into the Excel Power Query Editor.
+6. Click on Close & Load. The Parameter Details data are extracted into an Excel worksheet.
+
+7. Change the name of Query1 and Sheet1 to ParameterDetails. This is the name in the air-
+    quality-api-excel-power-query.xlsx Excel workbook.
+
+8. To refresh the data, go to Data/RefreshAll/Refresh.
+
+                                                                            26
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5.1.3 Extract Current Observed air quality data using Excel and API
+
+The following instructions outline how to extract current observed real time hourly air quality
+data from the DPIE Azure Cloud Data Warehouse using Excel Power Query and the DPIE API.
+1. Create a new blank query by following the procedure as described in 5.1.1 (above), up to
+
+    after clicking on the Advanced editor.
+2. Replace the code in Query 1 with the code below: (remove paragraph markers)
+
+    Copy the code between the horizontal lines below.
+
+_________________________________________________________________________
+let
+
+   url = "https://data.airquality.nsw.gov.au/api/Data/get_Observations",
+   body = "",
+   Parsed_JSON = Json.Document(body),
+   BuildQueryString = Uri.BuildQueryString(Parsed_JSON),
+   Source = Json.Document(Web.Contents(url,[Headers = [#"Content-
+   Type"="application/json"], Content = Text.ToBinary(body) ] )),
+   #"Converted to Table" = Table.FromList(Source, Splitter.SplitByNothing(), null, null,
+   ExtraValues.Error),
+   #"Expanded Column1" = Table.ExpandRecordColumn(#"Converted to Table", "Column1",
+   {"Site_Id", "Parameter", "Date", "Hour", "HourDescription", "Value", "AirQualityCategory",
+   "DeterminingPollutant"}, {"Column1.Site_Id", "Column1.Parameter", "Column1.Date",
+   "Column1.Hour", "Column1.HourDescription", "Column1.Value",
+   "Column1.AirQualityCategory", "Column1.DeterminingPollutant"}),
+   #"Expanded Column1.Parameter" = Table.ExpandRecordColumn(#"Expanded Column1",
+   "Column1.Parameter", {"ParameterCode", "ParameterDescription", "Units",
+   "UnitsDescription", "Frequency", "Category", "SubCategory"},
+   {"Column1.Parameter.ParameterCode", "Column1.Parameter.ParameterDescription",
+   "Column1.Parameter.Units", "Column1.Parameter.UnitsDescription",
+   "Column1.Parameter.Frequency", "Column1.Parameter.Category",
+   "Column1.Parameter.SubCategory"})
+in
+   #"Expanded Column1.Parameter"
+_________________________________________________________________________
+
+                                                                            27
+                                   Air Quality Application Programming Interface (API) User Guide
+
+3. Click on Done. The Current Observed air quality details data, for the current hour, are
+    extracted into the Excel Power Query Editor.
+
+4. Click on Close & Load. The Current Observed details data are extracted into an Excel
+    worksheet.
+
+5. Change the name of Query 1 and Sheet1 to CurrentObserved. This is the name in the
+
+    air-quality-api-excel-power-query.xlsx Excel workbook.
+
+6. To refresh the data, go to Data/RefreshAll/Refresh.
+
+                                                                            28
+                                   Air Quality Application Programming Interface (API) User Guide
+
+Current Observed air quality data
+In the code above, the body command is equal to empty quotations (body = "",). This is
+important, since this is the default state for extracting DPIE air quality data and means that
+only the current hourly data for all sites and all parameters will be extracted from the Azure
+Cloud Data Warehouse. If historical or filtered air quality data is required than the body needs to
+be filled with the specific parameters and this is detailed in section 5.1.4.
+
+                                                                            29
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5.1.4 Extract Historical air quality data using Excel and API
+
+The following instructions outline how to extract historical air quality data from the DPIE Azure
+Cloud Data Warehouse using Excel Power Query and the DPIE API.
+1. Create a new blank query by following the procedure as described in section 5.1.1, up to
+
+    after clicking on the Advanced editor.
+2. Replace the code in Query 1 with the code below: (remove paragraph markers).
+
+    Copy the code between the horizontal lines below.
+
+_________________________________________________________________________
+let
+
+   url = " https://data.airquality.nsw.gov.au/api/Data/get_Observations",
+   body = "{
+   ""Parameters"": [""PM10""],
+   ""Sites"": [329, 336, 2330, 3330, 4330, 5330, 7330],
+   ""StartDate"": ""2018-12-05"",
+   ""EndDate"": ""2018-12-06"",
+   ""Categories"": [""Averages""],
+   ""Subcategories"": [""Hourly""],
+   ""Frequency"": [""Hourly average""]
+   }",
+   Parsed_JSON = Json.Document(body),
+   BuildQueryString = Uri.BuildQueryString(Parsed_JSON),
+   Source = Json.Document(Web.Contents(url,[Headers = [#"Content-
+   Type"="application/json"], Content = Text.ToBinary(body) ] )),
+   #"Converted to Table" = Table.FromList(Source, Splitter.SplitByNothing(), null, null,
+   ExtraValues.Error),
+   #"Expanded Column1" = Table.ExpandRecordColumn(#"Converted to Table", "Column1",
+   {"Site_Id", "Parameter", "Date", "Hour", "HourDescription", "Value", "AirQualityCategory",
+   "DeterminingPollutant"}, {"Column1.Site_Id", "Column1.Parameter", "Column1.Date",
+   "Column1.Hour", "Column1.HourDescription", "Column1.Value",
+   "Column1.AirQualityCategory", "Column1.DeterminingPollutant"}),
+   #"Expanded Column1.Parameter" = Table.ExpandRecordColumn(#"Expanded Column1",
+   "Column1.Parameter", {"ParameterCode", "ParameterDescription", "Units",
+   "UnitsDescription", "Category", "SubCategory", "Frequency"},
+   {"Column1.Parameter.ParameterCode", "Column1.Parameter.ParameterDescription",
+   "Column1.Parameter.Units", "Column1.Parameter.UnitsDescription",
+   "Column1.Parameter.Category", "Column1.Parameter.SubCategory",
+   "Column1.Parameter.Frequency"})
+in
+   #"Expanded Column1.Parameter"
+
+_________________________________________________________________________
+
+                                                                            30
+                                   Air Quality Application Programming Interface (API) User Guide
+
+3. Click on Done. The Historical air quality details data are extracted into the Excel Power
+    Query Editor.
+
+4. Click on Close & Load. This extracts the Historical details data into an Excel worksheet.
+
+5. Change the name of Query 1 and Sheet1 to Historical. This is the name in the air-
+    quality-api-excel-power-query.xlsx Excel workbook.
+
+6. To refresh the data, go to Data/RefreshAll/Refresh.
+
+                                                                            31
+                                   Air Quality Application Programming Interface (API) User Guide
+
+Historical Observed air quality data
+The only difference between the CurrentObserved and Historical data sets is the body of
+the text in the Power Query. To get the current observed hourly data, that is refreshed every
+hour, the body is empty between the double quotes. (body = "",). To extract historical or filter
+data, then specific parameter information is required between the quotes of the body command.
+For instance:
+
+     body = "{
+     ""Parameters"": [""PM10""],
+     ""Sites"": [336, 4330, 2330, 7330, 3330, 329, 5330],
+     ""StartDate"": ""2018-12-05"",
+     ""EndDate"": ""2018-12-06"",
+     ""Categories"": [""Averages""],
+     ""Subcategories"":[""Hourly""],
+     ""Frequency"":[""Hourly average""],
+     }",
+
+In the example above:
+     Parameters: PM10. Full list in the Parameter Details worksheet.
+     Sites: Aberdeen (336), Bulga (4330), Camberwell (2330), Jerry's Plains (7330), Maison
+     Dieu (3330), Merriwa (329), Mount Thorley (5330). Full list in the Site Details worksheet.
+     StartDate: 2018-12-05 5th Dec 2018. The start date of the filter
+     EndDate: 2018-12-05 5th Dec 2018. The end date of the filter.
+     Category: Averages. The statistical value. Full list in the Parameter Details worksheet.
+     Subcategory: Hourly. The time-period. Full list in the Parameter Details worksheet.
+     Frequency: Hourly average. The frequency time-period. Full list in the Parameter Details
+     worksheet.
+
+For the query above the following data will be extracted.
+
+                                                                            32
+                                   Air Quality Application Programming Interface (API) User Guide
+
+To retrieve the hourly averages for PM10 remove the Frequency parameter. This will give all
+the hourly averages including the Hourly average and the 24h rolling average derived from 1h
+average.
+
+     body = "{
+     ""Parameters"": [""PM10""],
+     ""Sites"": [336, 4330, 2330, 7330, 3330, 329, 5330],
+     ""StartDate"": ""2018-12-05"",
+     ""EndDate"": ""2018-12-06"",
+     ""Categories"": [""Averages""],
+     ""Subcategories"":[""Hourly""]
+     }",
+The data extracted from the query above is shown below.
+
+Note: the 24h rolling average derived from 1h average does not have an Air Quality Category.
+
+                                                                            33
+                                   Air Quality Application Programming Interface (API) User Guide
+
+5.1.5 Explanation of the parameters within the body command
+
+The ParameterDetails data will identify the correct combination of Parameters, Categories,
+Subcategory and Frequency that can be added to the body command. If the correct
+combination of Parameters, Categories, Subcategory and Frequency is not used then an error
+message will result.
+Worked examples of extracting historical data are detailed in Appendix 1 and 2. The following
+examples highlight the need to have the correct combination of parameters, categories,
+subcategory and frequency.
+
+Example 1
+All the meteorological parameters (temperature, humidity, rain, wind speed and wind direction)
+only have hourly averages as shown in the data set below.
+
+Example 2
+The parameters PM10 and PM2.5 are the only parameters that have 24 hour rolling averages
+
+Detailed below is a brief summary of the parameters that can be added to the body command.
+Parameters
+The list below identifies the possible parameters that can be placed in the Parameters
+command. (in italics)
+Air Quality
+Gas
+
+     CO, NEPH, NH3, NO, NO2, OZONE, SO2
+Particles
+
+     NEPH, PM10, PM10d, PM2.5, PM2.5d, TSPd
+Meteorological
+
+     HUMID, RAIN, SOLAR, TEMP, SD1, WDR, WSP
+
+Sites
+The complete list of Sites is in the SiteDetails data.
+To extract regional AQC (RAQC) data you need to use the site id for the regions.
+
+                                                                            34
+              Air Quality Application Programming Interface (API) User Guide
+
+Category and Subcategory
+
+Table 1 below identifies the various Category and Subcategory combinations that can be in the
+Category and Subcategory command.
+
+Table 1 Category and Subcategory combinations
+
+Category      Subcategory  Comment
+Averages      Hourly       Hourly average
+              Daily        Daily average
+Exceedances   Monthly      Monthly average
+              Annual       Annual average
+Maximums      Daily        Number of exceedances in a day
+Site AQC      Monthly      Number of exceedances in a month
+Regional AQC  Annual       Number of exceedances in a year
+              Yearly       Number of exceedances over years.
+              Daily        Daily maximum
+              Monthly      Monthly maximum
+              Annual       Annual maximum
+              Hourly       Hourly site Air Quality Category (AQC)
+              Daily        Daily site Air Quality Category (AQC)
+              Hourly       Hourly regional Air Quality Category (RAQC)
+              Daily        Daily regional Air Quality Category (RAQC)
+
+                           35
+                                   Air Quality Application Programming Interface (API) User Guide
+
+6. Search and retrieve air quality data using the
+     R programming language and API
+
+The DPIE Air Quality API data service can be used by a variety of third-party software
+applications as identified in Figure 1, to search and retrieve DPIE air quality data. The following
+outlines how to deploy the API using the R programming language. Instructions on installing the
+R programming language can be found by clicking the link below:
+https://rstudio.com/
+To extract the Air Quality data using the API you must be familiar with the R programming
+language environment. The code below is written in RStudio Version 1.2.1335.
+
+6.1 Deploying the API using the R programming language
+
+The API provides three data sets:
+· Site details data
+· Parameter details data
+· Observational data. The observational data can be extracted as current real-time hourly
+
+     data or as historical data by querying data through the POST function in R.
+The Site Details and Parameter Details can be queried through setting the body value in the
+GET function to list().
+
+                                                                            36
+                                   Air Quality Application Programming Interface (API) User Guide
+
+6.1.1 Extract Monitoring Site data using R programming language and API
+
+The following instructions outline how to extract monitoring Site data from the DPIE Azure
+Cloud Data Warehouse using R programming language and the API.
+1. Reproduce the R code below, that is between the horizontal lines, into the
+
+    source/workspace area in the R Studio software.
+2. Highlight the code.
+3. Click Run.
+The Site Details data is written into the df_site_details datafame and then to the
+
+SiteDetails.csv file, in the working directory.
+
+                                                                            37
+                                   Air Quality Application Programming Interface (API) User Guide
+
+6.1.2 Extract Parameter data using R programming language and API
+
+The following instructions outline how to extract Parameter data from the DPIE Azure Cloud
+Data Warehouse using R programming language and the DPIE API.
+1. Reproduce the R code below, that is between the horizontal lines, into the
+
+    source/workspace area in the R Studio software.
+2. Highlight the code.
+3. Click Run.
+The Parameter Details data is written to the df_param_details dataframe and then to the
+
+ParameterDetails.csv file, in the working directory.
+
+                                                                            38
+                                   Air Quality Application Programming Interface (API) User Guide
+
+6.1.3 Extract Current Observed air quality data using R programming
+        language and API.
+
+The following instructions outline how to extract current observed hourly air quality data from
+the DPIE Azure Cloud Data Warehouse using R programming language and the DPIE API.
+4. Reproduce the R code below, that is between the horizontal lines, into the
+
+    source/workspace area in the R Studio software.
+5. Highlight the code.
+6. Click Run.
+The Current Observed air quality data, for the current hour, is written to the df_current_obs
+
+dataframe and then to the CurrentObs.csv file in the working directory.
+
+                                                                            39
+                                   Air Quality Application Programming Interface (API) User Guide
+
+6.1.4 Extract Historical air quality data using R programming language and
+        API
+
+The following instructions outline how to extract historical air quality data from the DPIE Azure
+Cloud Data Warehouse using R programming language and the DPIE API.
+1. Reproduce the R code below, that is between the horizontal lines, into the
+
+    source/workspace area in the R Studio software.
+2. Highlight the code.
+3. Click Run.
+The Historical Observed PM10 air quality data, is written to the df_historical_obs dataframe and
+
+then to the HistoricalObs.csv file in the working directory.
+
+Citation.
+R Core Team (2019). R: A language and environment for statistical computing. R Foundation
+for Statistical Computing, Vienna, Austria. URL https://www.R-project.org/.
+
+                                                                            40
+                                   Air Quality Application Programming Interface (API) User Guide
+
+7. Search and retrieve air quality data using
+     Python programming language and API
+
+The DPIE Air Quality API data service can be used by a variety of third-party software
+applications as identified in Figure 1, to search and retrieve DPIE air quality data. The following
+outlines how to deploy the API using the Python programming language.
+To extract the Air Quality data using the API you must be familiar with the Python programming
+language environment. The code below is written in Python 3.8.2.
+
+7.1 Deploying the API using the Python programming
+      language
+
+The API provides three data sets:
+· Site details data
+· Parameter details data
+· Observational data.
+
+     The observational data can be extracted as current real-time hourly data or as historical
+     data by querying data through the POST function in Python.
+The Site Details and Parameter Details can be queried through the GET function in Python.
+
+                                                                            41
+                                   Air Quality Application Programming Interface (API) User Guide
+
+7.1.1 Extract Monitoring Site data using Python programming language
+        and API
+
+The following instructions outline how to extract monitoring Site data from the DPIE Azure
+Cloud Data Warehouse using Python programming language and the API.
+1. Create a text file from the code below.
+2. Open the file in the Python shell environment.
+3. Click F5 to run the code.
+
+The Site details data is written to the SiteDetails.txt file in the working directory.
+
+                                                                            42
+                                   Air Quality Application Programming Interface (API) User Guide
+
+7.1.2 Extract Parameter data using Python programming language and API
+
+The following instructions outline how to the Parameter data from the DPIE Azure Cloud Data
+Warehouse using Python programming language and the DPIE API.
+1. Create a text file from the code below.
+2. Open the file in the Python shell environment.
+3. Click F5 to run the code.
+
+The Parameter details data is written to the ParameterDetails.txt file in the working
+
+directory.
+
+                                                                            43
+                                   Air Quality Application Programming Interface (API) User Guide
+
+7.1.3 Extract Current Observed air quality data using Python programming
+        language and API
+
+The following outlines how to extract current observed hourly air quality data from the DPIE
+Azure Cloud Data Warehouse using Python programming language and the DPIE API.
+1. Create a text file from the code below.
+2. Open the file in the Python shell environment.
+3. Click F5 to run the code.
+The current hourly observed air quality data, for the current hour, is written to the
+
+CurrentObs.txt file in the working directory file.
+
+                                                                            44
+                                   Air Quality Application Programming Interface (API) User Guide
+
+7.1.4 Extract Historical air quality data using Python programming
+        language and API
+
+The following outlines how to extract current historical air quality data from the DPIE Azure
+Cloud Data Warehouse using Python programming language and the DPIE API.
+1. Create a text file from the code below.
+2. Open the file in the Python shell environment.
+3. Click F5 to run the code.
+
+The Historical Observed PM10 air quality data, is written to the HistoricalObs.txt file in
+
+the working directory file.
+
+                                                                            45
+Air Quality Application Programming Interface (API) User Guide
+                                        46
+                                   Air Quality Application Programming Interface (API) User Guide
+
+8. Appendix 1: worked examples
+     Extract Historical air quality data using Excel
+     and API
+
+8.1 Example 1
+
+How do I extract Daily Maximum Values and the Air Quality Category for Ozone 4 hour
+rolling averages at Chullora monitoring site for December 2018?
+Step 1
+Open the ParameterDetails worksheet and filter on OZONE, Maximums and Daily. This filtering
+verifies this is the correct combination of Parameter, Category, SubCategory and Frequency
+that can be added to the body command.
+
+     Parameter: OZONE
+     Sites: 190 (Chullora).
+     Start date: 2018-12-01
+     End date: 2019-01-01
+     Categories: Maximums
+     Subcategories: Daily
+     Frequency: 4h rolling average derived from 1h average
+Step 2
+Copy the code from 5.1.4 and replace the body of the command with
+     body = "{
+     ""Parameters"": [""OZONE""],
+     ""Sites"": [190],
+     ""StartDate"": ""2018-12-01"",
+     ""EndDate"": ""2019-01-01"",
+     ""Categories"": [""Maximums""],
+     ""Subcategories"": [""Daily""],
+     ""Frequency"": [""4h rolling average derived from 1h average""]
+     }",
+Below is the data set for the query in the body command. The query will extract the ozone 4-
+hour rolling average daily maximum value and air quality category. Below is a screenshot for 1
+
+and 2 December 2018. The name of the worksheet in the air-quality-api-excel-
+power-query.xlsx Excel workbook is ChulloraOzone.
+
+                                                                            47
+                                   Air Quality Application Programming Interface (API) User Guide
+
+8.2 Example 2
+
+How do I extract Annual averages for PM10 and PM2.5 at Earlwood monitoring site from
+2015 to 2018?
+
+Step 1
+Open the ParameterDetails worksheet and filter on PM10 and PM2.5, Averages and Annual.
+This filtering verifies this is the correct combination of Parameter, Category, SubCategory and
+Frequency that can be added to the body command.
+
+     Parameter: PM10, PM2.5
+     Sites: 206 (Earlwood).
+     Start date: 2015-01-01
+     End date: 2019-01-01
+     Categories: Averages
+     Subcategories: Annual
+     Frequency: 24h average derived from 1h average
+Step 2
+Copy the code from 5.1.4 and replace the body of the command with:
+     body = "{
+     ""Parameters"": [""PM10"", ""PM2.5""],
+     ""Sites"": [206],
+     ""StartDate"": ""2015-01-01"",
+     ""EndDate"": ""2019-01-01"",
+     ""Categories"": [""Averages""],
+     ""Subcategories"":[""Annual""],
+     ""Frequency"": [""24h average derived from 1h average""]
+     }",
+Below is the data set for the query in the body command. The query will extract the annual
+averages for PM10 and PM2.5 at Earlwood for the years from 2015 to 2018. The name of the
+
+worksheet in the air-quality-api-excel-power-query.xlsx Excel workbook is
+
+EarlwoodPM10PM25AnnualAvg.
+
+                                                                            48
+                                   Air Quality Application Programming Interface (API) User Guide
+
+9. Appendix 2: worked examples
+     Extract Historical air quality data using R
+     programming language and API
+
+9.1 Example 1.
+
+How do I extract Daily Maximum Values and the Air Quality Category for Ozone 4 hour
+rolling averages at Chullora monitoring site for December 2018?
+Step 1
+
+Import the ParameterDetails.csv file that was created in section 5.1.2 by opening Excel;
+
+and clicking on the Data and From Text/CSV on the Excel menu. This will import the Parameter
+data into an Excel worksheet.
+
+Filter on OZONE, Maximums and Daily. This filtering verifies this is the correct combination of
+Parameter, Category, SubCategory and Frequency that can be added to the body command.
+
+     Parameter: OZONE
+     Sites: 190 (Chullora).
+     Start date: 2018-12-01
+     End date: 2019-01-01
+     Categories: Maximums
+     Subcategories: Daily
+     Frequency: 4h rolling average derived from 1h average
+
+                                                                            49
+                                   Air Quality Application Programming Interface (API) User Guide
+
+Step 2
+Reproduce the R code below, that is between the horizontal lines, into the source/workspace
+area in the R Studio software, highlight the code, and click run.
+The Historical Observed Ozone air quality data, is written to the df_historical_ozone dataframe
+
+and then to the HistoricalOzone.csv file in the working directory of R Studio.
+
+                                                                            50
+                                   Air Quality Application Programming Interface (API) User Guide
+
+9.2 Example 2
+
+How do I extract Annual averages for PM10 and PM2.5 at Earlwood monitoring site from
+2015 to 2018?
+Step 1
+
+Import the ParameterDetails.csv file that was created in section 5.1.2 by opening Excel;
+
+and clicking on the Data and From Text/CSV on the Excel menu. This will import the Parameter
+data into an Excel worksheet.
+
+Filter on PM10 and PM2.5, Averages and Annual. This filtering verifies this is the correct
+combination of Parameter, Category, SubCategory and Frequency that can be added to the
+body command.
+
+     Parameter: PM10, PM2.5
+     Sites: 206 (Earlwood).
+     Start date: 2015-01-01
+     End date: 2019-01-01
+     Categories: Averages
+     Subcategories: Annual
+     Frequency: 24h average derived from 1h average
+
+                                                                            51
+                                   Air Quality Application Programming Interface (API) User Guide
+
+Step 2
+Reproduce the R code below, that is between the horizontal lines, into the source/workspace
+area in the R Studio software, highlight the code, and click run.
+The Historical Observed Particle Matter (PM10 and PM2.5) air quality data, is written to the
+
+df_historical_pm dataframe and then to the HistoricalPM.csv file in the working directory
+
+of R Studio.
+
+                                                                            52
+                                   Air Quality Application Programming Interface (API) User Guide
+
+10. Appendix 3: worked examples
+     Extract Historical air quality data using
+     Python programming language and API
+
+10.1 Example 1.
+
+How do I extract Daily Maximum Values and the Air Quality Category for Ozone 4 hour
+rolling averages at Chullora monitoring site for December 2018?
+Step 1
+
+Import the ParameterDetails.csv file that was created in section 5.1.2 by opening Excel;
+
+and clicking on the Data and From Text/CSV on the Excel menu. This will import the Parameter
+data into an Excel worksheet.
+
+Filter on OZONE, Maximums and Daily. This filtering verifies this is the correct combination of
+Parameter, Category, SubCategory and Frequency that can be added to the body command.
+
+     Parameter: OZONE
+     Sites: 190 (Chullora).
+     Start date: 2018-12-01
+     End date: 2019-01-01
+     Categories: Maximums
+     Subcategories: Daily
+     Frequency: 4h rolling average derived from 1h average
+
+                                                                            53
+                                   Air Quality Application Programming Interface (API) User Guide
+
+Step 2
+Create a text file from the code below and then open the file in the Python shell environment
+and click F5 to run the code. The Historical Observed Ozone air quality data, is written to the
+
+HistoricalOzone.txt file in the working directory file.
+
+                                                                            54
+                                   Air Quality Application Programming Interface (API) User Guide
+
+10.2 Example 2
+
+How do I extract Annual averages for PM10 and PM2.5 at Earlwood monitoring site from
+2015 to 2018?
+Step 1
+
+Import the ParameterDetails.csv file that was created in section 5.1.2 by opening Excel;
+
+and clicking on the Data and From Text/CSV on the Excel menu. This will import the Parameter
+data into an Excel worksheet.
+
+Filter on PM10 and PM2.5, Averages and Annual. This filtering verifies this is the correct
+combination of Parameter, Category, SubCategory and Frequency that can be added to the
+body command.
+
+     Parameter: PM10, PM2.5
+     Sites: 206 (Earlwood).
+     Start date: 2015-01-01
+     End date: 2019-01-01
+     Categories: Averages
+     Subcategories: Annual
+     Frequency: 24h average derived from 1h average
+
+                                                                            55
+                                   Air Quality Application Programming Interface (API) User Guide
+
+Step 2
+Create a text file from the code below and then open the file in the Python shell environment
+and click F5 to run the code. The Historical Observed Particle Matter (PM10 and PM2.5) air
+
+quality data, is written to the HistoricalPM.txt file in the working directory file.
+
+                                                                            56
+                                  Air Quality Application Programming Interface (API) User Guide
+
+11. Appendix 4: Data dictionary for air quality data
+
+Table 2          Air Quality data set and descriptions
+
+Data set              Field name                        Description                                         Example              Data type
+Site details          Site ID
+get_SiteDetails                                         Unique ID for each site. To be used as a filter on  39                   integer
+                                                        get_Observations
+                      Site Name                         The name of the site.                               Rozelle              string
+                      Longitude                         The longitude of the site.                          -33.864353           number
+                      Latitude                          The latitude of the site.                           151.163933           number
+                      Region                            The region where the site belongs.                  Sydney central-east  string
+
+Parameter details     Parameter Code                    The code for each parameter                         SO2                  string
+get_ParameterDetails  Parameter Description             The description of the parameter.                   Sulphur Dioxide      string
+                      Parameter Units                   The units used to measure the parameter             pphm                 string
+                      Unit Description                  The description of the unit of measurement          parts per hundred    string
+                                                                                                            million
+                      Frequency                         The frequency at which the parameter is             Hourly average       string
+                                                        recorded or calculated
+                      Category                          The category to which the parameter belongs         Averages             string
+
+Observations          Site ID                           The ID of the site where the value was recorded. 39                      integer
+get_Observations      Parameter Code                                                                                             string
+                      Parameter Description                                                                                      string
+                      Parameter Units                   The code for each parameter                         SO2                  string
+
+                                                        The description of the parameter.                   Sulphur Dioxide
+
+                                                        The units used to measure the parameter             pphm
+
+                                                                     57
+          Air Quality Application Programming Interface (API) User Guide
+
+Data set  Field name              Description                                         Example            Data type
+          Unit Description                                                            parts per hundred  string
+          Parameter Frequency     The description of the unit of measurement          million            string
+          Parameter Category                                                          Hourly average     string
+          Parameter Sub Category  The frequency at which the parameter is                                string
+          Date                    recorded or calculated                              Averages           string
+          Hour                                                                        Hourly             string
+                                  The category to which the parameter belongs
+          Hour Description                                                            2019-10-18         string
+          Value                   The sub-category to which the parameter             8                  number
+          Air Quality Category    belongs.                                                               string
+          Determining pollutant                                                       7am ­ 8am          string
+                                  The date the observed data is collected
+                                                                                      0.4
+                                  The hour the observed data is collected. The        Fair
+                                  values are collected every minute and averaged
+                                  over an hour.                                       PM2.5
+
+                                  The description of the hour. This identifies which
+                                  hour the data has been collected.
+
+                                  The recorded/calculated value
+
+                                  Categorisation of each pollutant into Good, Fair,
+                                  Poor, Very Poor or Extremely Poor.
+
+                                  The pollutant that determines the Site or
+                                  Regional Air Quality Category.
+
+                                  58
+
