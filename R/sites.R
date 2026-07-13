@@ -25,11 +25,11 @@ get_sites <- function(refresh = FALSE) {
   records <- .aq_get("get_SiteDetails")
 
   sites <- tibble::tibble(
-    site_id   = as.integer(.pluck_col(records, "Site_Id", NA_integer_)),
+    site_id = as.integer(.pluck_col(records, "Site_Id", NA_integer_)),
     site_name = as.character(.pluck_col(records, "SiteName", NA_character_)),
     longitude = as.numeric(.pluck_col(records, "Longitude", NA_real_)),
-    latitude  = as.numeric(.pluck_col(records, "Latitude", NA_real_)),
-    region    = as.character(.pluck_col(records, "Region", NA_character_))
+    latitude = as.numeric(.pluck_col(records, "Latitude", NA_real_)),
+    region = as.character(.pluck_col(records, "Region", NA_character_))
   )
 
   .aq_cache$sites <- sites
@@ -79,7 +79,8 @@ get_sites <- function(refresh = FALSE) {
       if (length(match_idx) > 1L) {
         rlang::abort(sprintf(
           "Site name '%s' is ambiguous; it matches: %s. Use a more specific name or a site ID.",
-          sites[i], paste(site_tbl$site_name[match_idx], collapse = ", ")
+          sites[i],
+          paste(site_tbl$site_name[match_idx], collapse = ", ")
         ))
       }
       ids[i] <- site_tbl$site_id[match_idx]

@@ -10,12 +10,19 @@
     parsed <- as.Date(x, format = "%Y-%m-%d")
     if (is.na(parsed)) {
       rlang::abort(
-        sprintf("`%s` must be a Date or a 'YYYY-MM-DD' string, not '%s'.", arg, x)
+        sprintf(
+          "`%s` must be a Date or a 'YYYY-MM-DD' string, not '%s'.",
+          arg,
+          x
+        )
       )
     }
     return(format(parsed, "%Y-%m-%d"))
   }
-  rlang::abort(sprintf("`%s` must be a single Date or 'YYYY-MM-DD' string.", arg))
+  rlang::abort(sprintf(
+    "`%s` must be a single Date or 'YYYY-MM-DD' string.",
+    arg
+  ))
 }
 
 # Convert a scalar field across a list of JSON records into an atomic vector,
