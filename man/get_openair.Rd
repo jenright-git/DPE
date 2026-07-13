@@ -59,7 +59,7 @@ aq <- get_openair(
   start_date = "2018-12-05",
   end_date   = "2018-12-06"
 )
-openair::pollutionRose(aq, pollutant = "pm2.5")
+openair::pollutionRose(aq, pollutant = "pm25")
 }
 }
 \seealso{

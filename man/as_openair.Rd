@@ -11,9 +11,10 @@ as_openair(obs, rename = TRUE)
 least the columns \code{site_id}, \code{site_name}, \code{date}, \code{parameter_code} and
 \code{value}).}
 
-\item{rename}{Logical. If \code{TRUE} (default), rename parameter columns to
-openair conventions. If \code{FALSE}, keep the original parameter codes as
-column names.}
+\item{rename}{Logical. If \code{TRUE} (default), map parameter columns to openair
+conventions (e.g. \code{WSP} -> \code{ws}, \code{OZONE} -> \code{o3}). If \code{FALSE}, keep the
+original parameter codes. Either way column names are cleaned to lower case
+(e.g. \code{PM2.5} -> \code{pm25}).}
 }
 \value{
 A \link[tibble:tibble]{tibble} with one row per site and timestamp and
@@ -27,8 +28,10 @@ instead (see Details).
 Converts the long (one-row-per-observation) tibble returned by
 \code{\link[=get_observations]{get_observations()}} into the wide layout expected by the \pkg{openair}
 package: one row per site and timestamp, with each measured parameter in its
-own column. Parameter codes are renamed to openair's conventions - notably
-\code{WSP} -> \code{ws}, \code{WDR} -> \code{wd}, \code{OZONE} -> \code{o3}, \code{PM2.5} -> \code{pm2.5} - so the
+own column. Column names are lower-cased and stripped of punctuation (so
+\code{PM2.5} becomes \code{pm25}), and with \code{rename = TRUE} (the default) parameter
+codes are also mapped to openair's conventions - notably \code{WSP} -> \code{ws},
+\code{WDR} -> \code{wd}, \code{OZONE} -> \code{o3}, \code{PM2.5} -> \code{pm25} - so the
 result can be passed straight to \code{openair::polarPlot()},
 \code{openair::timeVariation()}, \code{openair::timeAverage()} and friends.
 }
@@ -55,7 +58,7 @@ obs <- get_observations(
   end_date   = "2018-12-06"
 )
 aq <- as_openair(obs)
-openair::polarPlot(aq, pollutant = "pm2.5")
+openair::polarPlot(aq, pollutant = "pm25")
 }
 }
 \seealso{
