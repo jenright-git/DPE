@@ -12,7 +12,7 @@ make_sites <- function() {
 }
 
 # Seed the session cache with fixture sites for the duration of a test, so that
-# .resolve_sites() and .site_names_for() work without hitting the network.
+# .resolve_sites() and .site_meta_for() work without hitting the network.
 seed_sites <- function(env = parent.frame()) {
   cache <- DPE:::.aq_cache
   old <- cache$sites

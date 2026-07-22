@@ -29,10 +29,13 @@
 #'   real-time hourly observations for the selected sites and parameters.
 #'
 #' @return A [tibble][tibble::tibble] with one row per observation and columns:
-#'   `site_id`, `site_name`, `date`, `hour`, `hour_description`,
-#'   `parameter_code`, `parameter_description`, `units`, `category`,
-#'   `subcategory`, `frequency`, `value`, `air_quality_category` and
-#'   `determining_pollutant`. `date` is a `POSIXct` naming the **start** of the
+#'   `site_id`, `site_name`, `latitude`, `longitude`, `date`, `hour`,
+#'   `hour_description`, `parameter_code`, `parameter_description`, `units`,
+#'   `category`, `subcategory`, `frequency`, `value`, `air_quality_category` and
+#'   `determining_pollutant`. `latitude` and `longitude` are the site's
+#'   coordinates (looked up from [get_sites()]), so the result carries the
+#'   spatial reference needed by openair mapping functions. `date` is a
+#'   `POSIXct` naming the **start** of the
 #'   averaging hour in Australian Eastern Standard Time (fixed UTC+10, no
 #'   daylight saving) - the column name and convention expected by the
 #'   \pkg{openair} package, so the result can be passed straight to
@@ -122,9 +125,9 @@ get_observations <- function(sites,
 # (a POSIXct) to match the openair convention, so results drop straight into
 # openair functions such as timeAverage(), timeVariation() and selectByDate().
 .observation_cols <- c(
-  "site_id", "site_name", "date", "hour", "hour_description",
-  "parameter_code", "parameter_description", "units", "category",
-  "subcategory", "frequency", "value", "air_quality_category",
+  "site_id", "site_name", "latitude", "longitude", "date", "hour",
+  "hour_description", "parameter_code", "parameter_description", "units",
+  "category", "subcategory", "frequency", "value", "air_quality_category",
   "determining_pollutant"
 )
 
@@ -133,6 +136,7 @@ get_observations <- function(sites,
   if (length(records) == 0L) {
     empty <- tibble::tibble(
       site_id = integer(), site_name = character(),
+      latitude = numeric(), longitude = numeric(),
       date = .aq_posixct(character(), integer()),
       hour = integer(), hour_description = character(),
       parameter_code = character(), parameter_description = character(),
@@ -158,9 +162,13 @@ get_observations <- function(sites,
   date_str <- as.character(.pluck_col(records, "Date", NA_character_))
   hour     <- as.integer(.pluck_col(records, "Hour", NA_integer_))
 
+  site_meta <- .site_meta_for(site_id)
+
   out <- tibble::tibble(
     site_id               = site_id,
-    site_name             = .site_names_for(site_id),
+    site_name             = site_meta$site_name,
+    latitude              = site_meta$latitude,
+    longitude             = site_meta$longitude,
     date                  = .aq_posixct(date_str, hour),
     hour                  = hour,
     hour_description      = as.character(.pluck_col(records, "HourDescription", NA_character_)),
@@ -178,14 +186,26 @@ get_observations <- function(sites,
   out[.observation_cols]
 }
 
-# Look up site names for a vector of site IDs, tolerating a failed/absent site
-# fetch by returning NA names rather than erroring.
-.site_names_for <- function(site_id) {
+# Look up site metadata (name and coordinates) for a vector of site IDs,
+# tolerating a failed/absent site fetch by returning NA fields rather than
+# erroring. Returns a list of parallel vectors so name, latitude and longitude
+# are resolved from a single get_sites() match.
+.site_meta_for <- function(site_id) {
   site_tbl <- tryCatch(get_sites(), error = function(e) NULL)
+  n <- length(site_id)
   if (is.null(site_tbl)) {
-    return(rep(NA_character_, length(site_id)))
+    return(list(
+      site_name = rep(NA_character_, n),
+      latitude  = rep(NA_real_, n),
+      longitude = rep(NA_real_, n)
+    ))
   }
-  site_tbl$site_name[match(site_id, site_tbl$site_id)]
+  idx <- match(site_id, site_tbl$site_id)
+  list(
+    site_name = site_tbl$site_name[idx],
+    latitude  = site_tbl$latitude[idx],
+    longitude = site_tbl$longitude[idx]
+  )
 }
 
 # Construct an openair-style POSIXct timestamp from Date + Hour.

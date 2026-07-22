@@ -10,6 +10,25 @@ test_that(".flatten_observations returns a tidy tibble with expected columns", {
   expect_equal(out$parameter_code, c("PM10", "PM10"))
 })
 
+test_that(".flatten_observations carries site coordinates from get_sites()", {
+  seed_sites()
+  out <- DPE:::.flatten_observations(sample_records())
+
+  # Site 336 (Aberdeen) coordinates come from the seeded site table.
+  expect_equal(out$latitude, c(-32.16, -32.16))
+  expect_equal(out$longitude, c(150.89, 150.89))
+})
+
+test_that(".flatten_observations returns NA coordinates when sites are unavailable", {
+  # No seeded cache and no network: name and coordinates fall back to NA.
+  local_mocked_bindings(get_sites = function(...) stop("offline"))
+  out <- DPE:::.flatten_observations(sample_records())
+
+  expect_true(all(is.na(out$site_name)))
+  expect_true(all(is.na(out$latitude)))
+  expect_true(all(is.na(out$longitude)))
+})
+
 test_that(".flatten_observations maps JSON nulls to NA", {
   seed_sites()
   out <- DPE:::.flatten_observations(sample_records())

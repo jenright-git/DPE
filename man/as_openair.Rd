@@ -18,7 +18,8 @@ original parameter codes. Either way column names are cleaned to lower case
 }
 \value{
 A \link[tibble:tibble]{tibble} with one row per site and timestamp and
-columns \code{date}, \code{site}, \code{site_id}, followed by one column per parameter;
+columns \code{date}, \code{site}, \code{site_id} (and \code{latitude} / \code{longitude} when the
+input carries them), followed by one column per parameter;
 each carries a named \code{"units"} attribute mapping each parameter column to
 its measurement units. If \code{obs} mixes several category / subcategory /
 frequency combinations, a \strong{named list} of such tibbles is returned
@@ -38,9 +39,12 @@ result can be passed straight to \code{openair::polarPlot()},
 \details{
 The \code{date} column (an openair-style start-of-hour AEST \code{POSIXct}) is carried
 through unchanged, and a \code{site} column (the site name) is added so that
-multiple sites can be separated with openair's \code{type = "site"}. The original
-units are preserved on the result as a named \code{"units"} attribute
-(\code{attr(x, "units")}), keyed by the openair column names.
+multiple sites can be separated with openair's \code{type = "site"}. When \code{obs}
+carries \code{latitude} / \code{longitude} columns (as \code{\link[=get_observations]{get_observations()}} now
+supplies), they are passed through under the same names so the frame can be
+handed straight to openair's mapping helpers. The original units are
+preserved on the result as a named \code{"units"} attribute (\code{attr(x, "units")}),
+keyed by the openair column names.
 
 A single openair data frame must share one time base, so hourly and daily
 data cannot be mixed in the same frame. If \code{obs} contains more than one

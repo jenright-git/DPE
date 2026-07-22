@@ -51,9 +51,12 @@
 #'
 #' The `date` column (an openair-style start-of-hour AEST `POSIXct`) is carried
 #' through unchanged, and a `site` column (the site name) is added so that
-#' multiple sites can be separated with openair's `type = "site"`. The original
-#' units are preserved on the result as a named `"units"` attribute
-#' (`attr(x, "units")`), keyed by the openair column names.
+#' multiple sites can be separated with openair's `type = "site"`. When `obs`
+#' carries `latitude` / `longitude` columns (as [get_observations()] now
+#' supplies), they are passed through under the same names so the frame can be
+#' handed straight to openair's mapping helpers. The original units are
+#' preserved on the result as a named `"units"` attribute (`attr(x, "units")`),
+#' keyed by the openair column names.
 #'
 #' A single openair data frame must share one time base, so hourly and daily
 #' data cannot be mixed in the same frame. If `obs` contains more than one
@@ -71,7 +74,8 @@
 #'   (e.g. `PM2.5` -> `pm25`).
 #'
 #' @return A [tibble][tibble::tibble] with one row per site and timestamp and
-#'   columns `date`, `site`, `site_id`, followed by one column per parameter;
+#'   columns `date`, `site`, `site_id` (and `latitude` / `longitude` when the
+#'   input carries them), followed by one column per parameter;
 #'   each carries a named `"units"` attribute mapping each parameter column to
 #'   its measurement units. If `obs` mixes several category / subcategory /
 #'   frequency combinations, a **named list** of such tibbles is returned
@@ -165,6 +169,13 @@ as_openair <- function(obs, rename = TRUE) {
     site = ifelse(is.na(site_name), as.character(site_id), site_name),
     site_id = site_id
   )
+
+  # Carry the site coordinates through when present. They are constant per site,
+  # so the value from the first row of each (site, timestamp) group is exact.
+  # openair's mapping helpers key on the `latitude` / `longitude` names.
+  for (coord in intersect(c("latitude", "longitude"), names(obs))) {
+    out[[coord]] <- obs[[coord]][first][ord]
+  }
 
   # Spread each parameter into its own column, aligning values to the base rows.
   # Column names are always cleaned to lower case; `rename` additionally maps

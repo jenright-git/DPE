@@ -24,6 +24,22 @@ test_that("as_openair spreads parameters into openair-named columns", {
   expect_equal(wide$site, c("Rozelle", "Rozelle"))
 })
 
+test_that("as_openair carries site coordinates through when present", {
+  obs <- long_obs()
+  obs$latitude <- rep(-33.86, 6L)
+  obs$longitude <- rep(151.16, 6L)
+  wide <- as_openair(obs)
+
+  expect_true(all(c("latitude", "longitude") %in% names(wide)))
+  expect_equal(wide$latitude, c(-33.86, -33.86))
+  expect_equal(wide$longitude, c(151.16, 151.16))
+})
+
+test_that("as_openair omits coordinate columns when the input lacks them", {
+  wide <- as_openair(long_obs())
+  expect_false(any(c("latitude", "longitude") %in% names(wide)))
+})
+
 test_that("as_openair lower-cases raw codes when rename = FALSE", {
   wide <- as_openair(long_obs(), rename = FALSE)
   expect_equal(names(wide), c("date", "site", "site_id", "pm25", "wsp", "wdr"))

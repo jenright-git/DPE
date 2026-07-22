@@ -40,10 +40,13 @@ real-time hourly observations for the selected sites and parameters.}
 }
 \value{
 A \link[tibble:tibble]{tibble} with one row per observation and columns:
-\code{site_id}, \code{site_name}, \code{date}, \code{hour}, \code{hour_description},
-\code{parameter_code}, \code{parameter_description}, \code{units}, \code{category},
-\code{subcategory}, \code{frequency}, \code{value}, \code{air_quality_category} and
-\code{determining_pollutant}. \code{date} is a \code{POSIXct} naming the \strong{start} of the
+\code{site_id}, \code{site_name}, \code{latitude}, \code{longitude}, \code{date}, \code{hour},
+\code{hour_description}, \code{parameter_code}, \code{parameter_description}, \code{units},
+\code{category}, \code{subcategory}, \code{frequency}, \code{value}, \code{air_quality_category} and
+\code{determining_pollutant}. \code{latitude} and \code{longitude} are the site's
+coordinates (looked up from \code{\link[=get_sites]{get_sites()}}), so the result carries the
+spatial reference needed by openair mapping functions. \code{date} is a
+\code{POSIXct} naming the \strong{start} of the
 averaging hour in Australian Eastern Standard Time (fixed UTC+10, no
 daylight saving) - the column name and convention expected by the
 \pkg{openair} package, so the result can be passed straight to

@@ -8,13 +8,15 @@ convert_units(x, ..., molar_mass = NULL, ref_temp = 25, ref_pressure = 101.325)
 }
 \arguments{
 \item{x}{A wide, openair-ready data frame from \code{\link[=as_openair]{as_openair()}} or
-\code{\link[=get_openair]{get_openair()}} (carrying a \code{"units"} attribute), or a named list of such
-frames, in which case each requested column is converted in every frame that
-contains it.}
+\code{\link[=get_openair]{get_openair()}} (carrying a \code{"units"} attribute), a long observations tibble
+from \code{\link[=get_observations]{get_observations()}}, or a named list of wide frames, in which case
+each requested column is converted in every frame that contains it.}
 
 \item{...}{Named \code{column = "unit"} pairs giving the target unit for each
 column, e.g. \code{o3 = "ppb"}, \code{co = "ppm"}, \code{air_temp = "degf"}. A single named
-character vector may be passed instead, e.g. \code{c(o3 = "ppb", co = "ppm")}.}
+character vector may be passed instead, e.g. \code{c(o3 = "ppb", co = "ppm")}.
+For a long tibble the name may be either the raw \code{parameter_code}
+(\code{OZONE}, \code{PM2.5}) or its openair name (\code{o3}, \code{pm25}).}
 
 \item{molar_mass}{Optional named numeric vector of molar masses in g/mol,
 keyed by column name, used for mass <-> mixing-ratio conversions. Values
@@ -53,6 +55,15 @@ no, co, so2, nh3, h2s, co2, ch4), using the ideal-gas molar volume at
 
 Unit strings are matched flexibly, so \code{"ug/m3"}, \code{"µg/m³"} and
 \code{"ugm-3"} are all understood, as are \code{"degC"}, \code{"°C"} and \code{"celsius"}.
+
+Works on either shape the package produces:
+\itemize{
+\item the \strong{wide} frame from \code{\link[=as_openair]{as_openair()}} / \code{\link[=get_openair]{get_openair()}} (units in an
+\code{attr(x, "units")} attribute, one column per parameter), and
+\item the \strong{long} tibble from \code{\link[=get_observations]{get_observations()}} (a \code{value} column tagged by
+\code{parameter_code}, with units in a \code{units} column). Only the rows for the
+requested parameters are rescaled, and their \code{units} column is updated.
+}
 }
 \examples{
 \dontrun{
