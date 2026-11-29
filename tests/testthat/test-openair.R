@@ -17,7 +17,7 @@ test_that("as_openair spreads parameters into openair-named columns", {
 
   expect_s3_class(wide, "tbl_df")
   expect_equal(nrow(wide), 2L)
-  expect_equal(names(wide), c("date", "site", "site_id", "pm25", "ws", "wd"))
+  expect_equal(names(wide), c("date", "site", "code", "ws", "wd", "pm25"))
   expect_equal(wide$pm25, c(12.3, NA))
   expect_equal(wide$ws, c(2.1, 3.4))
   expect_equal(wide$wd, c(180, 200))
@@ -42,7 +42,7 @@ test_that("as_openair omits coordinate columns when the input lacks them", {
 
 test_that("as_openair lower-cases raw codes when rename = FALSE", {
   wide <- as_openair(long_obs(), rename = FALSE)
-  expect_equal(names(wide), c("date", "site", "site_id", "pm25", "wsp", "wdr"))
+  expect_equal(names(wide), c("date", "site", "code", "wsp", "wdr", "pm25"))
 })
 
 test_that("as_openair attaches a units attribute keyed by column name", {

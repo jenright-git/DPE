@@ -18,7 +18,7 @@ original parameter codes. Either way column names are cleaned to lower case
 }
 \value{
 A \link[tibble:tibble]{tibble} with one row per site and timestamp and
-columns \code{date}, \code{site}, \code{site_id} (and \code{latitude} / \code{longitude} when the
+columns \code{date}, \code{site}, \code{code} (and \code{latitude} / \code{longitude} when the
 input carries them), followed by one column per parameter;
 each carries a named \code{"units"} attribute mapping each parameter column to
 its measurement units. If \code{obs} mixes several category / subcategory /
@@ -39,7 +39,8 @@ result can be passed straight to \code{openair::polarPlot()},
 \details{
 The \code{date} column (an openair-style start-of-hour AEST \code{POSIXct}) is carried
 through unchanged, and a \code{site} column (the site name) is added so that
-multiple sites can be separated with openair's \code{type = "site"}. When \code{obs}
+multiple sites can be separated with openair's \code{type = "site"}; the numeric
+site ID is kept as \code{code}, as in \code{openair::importAURN()}. When \code{obs}
 carries \code{latitude} / \code{longitude} columns (as \code{\link[=get_observations]{get_observations()}} now
 supplies), they are passed through under the same names so the frame can be
 handed straight to openair's mapping helpers. The original units are
@@ -66,5 +67,5 @@ openair::polarPlot(aq, pollutant = "pm25")
 }
 }
 \seealso{
-\code{\link[=get_openair]{get_openair()}} to download and reshape in a single call.
+\code{\link[=import_dpe]{import_dpe()}} to download and reshape in a single call.
 }

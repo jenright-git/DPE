@@ -1,7 +1,8 @@
 # Reshape the long observations tibble into the wide, one-column-per-pollutant
-# layout that openair expects, and provide a one-call fetch-and-reshape wrapper.
+# layout that openair expects. `import_dpe()` (import.R) is the one-call
+# download-and-reshape.
 
-# Map DPIE parameter codes to openair's conventional column names. Only codes
+# Map API parameter codes to openair's conventional column names. Only codes
 # with an established openair convention are listed; anything absent falls back
 # to a cleaned version of its code (see `.openair_colname()`), which keeps
 # distinct codes distinct (e.g. "PM10d" -> "pm10d", not colliding with "pm10").
@@ -23,6 +24,12 @@
   RAIN = "rain",
   SOLAR = "solar"
 )
+
+# Sort parameter codes into the column order of `.hourly_params` (see
+# import.R); codes not listed follow in the order they appear.
+.sort_params <- function(codes) {
+  codes[order(match(codes, .hourly_params, nomatch = length(.hourly_params) + 1L))]
+}
 
 # Normalise a column name to lower case containing only [a-z0-9_], so e.g.
 # "PM2.5" becomes "pm25" and "WSP" becomes "wsp". Underscores are kept (so
@@ -51,7 +58,8 @@
 #'
 #' The `date` column (an openair-style start-of-hour AEST `POSIXct`) is carried
 #' through unchanged, and a `site` column (the site name) is added so that
-#' multiple sites can be separated with openair's `type = "site"`. When `obs`
+#' multiple sites can be separated with openair's `type = "site"`; the numeric
+#' site ID is kept as `code`, as in `openair::importAURN()`. When `obs`
 #' carries `latitude` / `longitude` columns (as [get_observations()] now
 #' supplies), they are passed through under the same names so the frame can be
 #' handed straight to openair's mapping helpers. The original units are
@@ -74,14 +82,14 @@
 #'   (e.g. `PM2.5` -> `pm25`).
 #'
 #' @return A [tibble][tibble::tibble] with one row per site and timestamp and
-#'   columns `date`, `site`, `site_id` (and `latitude` / `longitude` when the
+#'   columns `date`, `site`, `code` (and `latitude` / `longitude` when the
 #'   input carries them), followed by one column per parameter;
 #'   each carries a named `"units"` attribute mapping each parameter column to
 #'   its measurement units. If `obs` mixes several category / subcategory /
 #'   frequency combinations, a **named list** of such tibbles is returned
 #'   instead (see Details).
 #'
-#' @seealso [get_openair()] to download and reshape in a single call.
+#' @seealso [import_dpe()] to download and reshape in a single call.
 #'
 #' @examples
 #' \dontrun{
@@ -167,7 +175,9 @@ as_openair <- function(obs, rename = TRUE) {
     # `site` is what openair keys on for `type = "site"`; fall back to the ID
     # when the name is unknown so every row is still identifiable.
     site = ifelse(is.na(site_name), as.character(site_id), site_name),
-    site_id = site_id
+    # The numeric site ID, named `code` as in openair's importAURN() and
+    # worldmet.
+    code = site_id
   )
 
   # Carry the site coordinates through when present. They are constant per site,
@@ -180,7 +190,7 @@ as_openair <- function(obs, rename = TRUE) {
   # Spread each parameter into its own column, aligning values to the base rows.
   # Column names are always cleaned to lower case; `rename` additionally maps
   # codes to openair's conventions (WSP -> ws, OZONE -> o3, ...).
-  params <- unique(obs$parameter_code)
+  params <- .sort_params(unique(obs$parameter_code))
   col_names <- if (isTRUE(rename)) {
     .openair_colname(params)
   } else {
@@ -209,55 +219,4 @@ as_openair <- function(obs, rename = TRUE) {
 
   attr(out, "units") <- units
   out
-}
-
-#' Download observations as an openair-ready data frame
-#'
-#' A convenience wrapper that calls [get_observations()] and pipes the result
-#' through [as_openair()], so a single call goes straight from the API to a data
-#' frame ready for the \pkg{openair} package.
-#'
-#' @inheritParams get_observations
-#' @param rename Logical. Passed to [as_openair()]; if `TRUE` (default),
-#'   parameter columns are renamed to openair conventions.
-#'
-#' @return A wide, openair-ready [tibble][tibble::tibble], or a named list of
-#'   them if the download mixes several time bases; see [as_openair()].
-#'
-#' @seealso [get_observations()] for the long-format download and the full
-#'   argument documentation, and [as_openair()] for the reshaping details.
-#'
-#' @examples
-#' \dontrun{
-#' aq <- get_openair(
-#'   sites      = "Rozelle",
-#'   parameters = c("PM2.5", "WSP", "WDR"),
-#'   start_date = "2018-12-05",
-#'   end_date   = "2018-12-06"
-#' )
-#' openair::pollutionRose(aq, pollutant = "pm25")
-#' }
-#' @export
-get_openair <- function(
-  sites,
-  parameters,
-  start_date = NULL,
-  end_date = NULL,
-  categories = "Averages",
-  subcategories = "Hourly",
-  frequency = NULL,
-  current = FALSE,
-  rename = TRUE
-) {
-  obs <- get_observations(
-    sites = sites,
-    parameters = parameters,
-    start_date = start_date,
-    end_date = end_date,
-    categories = categories,
-    subcategories = subcategories,
-    frequency = frequency,
-    current = current
-  )
-  as_openair(obs, rename = rename)
 }
