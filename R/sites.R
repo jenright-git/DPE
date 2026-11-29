@@ -36,6 +36,48 @@ get_sites <- function(refresh = FALSE) {
   sites
 }
 
+#' Find the monitoring sites nearest a location
+#'
+#' Ranks the monitoring sites by great-circle distance from a point - handy for
+#' finding the closest station to a project site, in the spirit of
+#' `worldmet::getMeta()`. Sites without coordinates (the API's regional
+#' aggregate IDs) are excluded.
+#'
+#' @param lat,lon Latitude and longitude of the location, in decimal degrees
+#'   (WGS84; latitudes in NSW are negative).
+#' @param n Number of sites to return. Default 5.
+#'
+#' @return The `n` nearest rows of [get_sites()], with an added `distance_km`
+#'   column, nearest first.
+#'
+#' @examples
+#' \dontrun{
+#' # Stations nearest Newcastle
+#' near <- nearest_sites(-32.93, 151.78)
+#' aq <- import_dpe(near$site_id[1], year = 2023)
+#' }
+#' @export
+nearest_sites <- function(lat, lon, n = 5) {
+  if (!is.numeric(lat) || !is.numeric(lon) || length(lat) != 1L ||
+      length(lon) != 1L || is.na(lat) || is.na(lon)) {
+    rlang::abort("`lat` and `lon` must each be a single number in decimal degrees.")
+  }
+  sites <- get_sites()
+  sites <- sites[!is.na(sites$latitude) & !is.na(sites$longitude), , drop = FALSE]
+  sites$distance_km <- .haversine_km(lat, lon, sites$latitude, sites$longitude)
+  sites <- sites[order(sites$distance_km), , drop = FALSE]
+  utils::head(sites, n)
+}
+
+# Great-circle distance in km between one point and a vector of points.
+.haversine_km <- function(lat1, lon1, lat2, lon2) {
+  rad <- pi / 180
+  dlat <- (lat2 - lat1) * rad
+  dlon <- (lon2 - lon1) * rad
+  a <- sin(dlat / 2)^2 + cos(lat1 * rad) * cos(lat2 * rad) * sin(dlon / 2)^2
+  2 * 6371.0088 * asin(pmin(1, sqrt(a)))
+}
+
 # Resolve a mixed vector of site IDs and/or site names to integer site IDs.
 #
 # Numeric entries (or strings that are purely digits) are treated as IDs and
