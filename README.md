@@ -61,6 +61,20 @@ Names are matched case-insensitively. An exact name wins; otherwise a unique
 part of a name is enough (`"Rozel"` finds `ROZELLE`), and an ambiguous one
 lists the candidates.
 
+### Maps
+
+With the suggested packages [mapgl](https://walker-data.com/mapgl/) and
+[sf](https://r-spatial.github.io/sf/) installed, the sites can be explored on
+an interactive map:
+
+```r
+map_sites()                        # every site
+map_nearest(-32.93, 151.78)        # the 5 nearest a point, numbered by rank
+```
+
+Click a station for its ID, region, coordinates and the parameters it is
+measuring now. Stations with no current data (mostly closed sites) are grey.
+
 ## Choosing dates
 
 Use `year` for whole years, or `start` / `end`. Both ends are **inclusive**, and

@@ -10,9 +10,9 @@ Description: A client for the New South Wales Air Quality Application
     Planning and Environment, DPE). Downloads hourly air pollutant and
     meteorological observations by site name or ID and a simply specified
     period, returned in the layout used by the 'openair' and 'worldmet'
-    packages, with time averaging by 'openair'. Also lists sites and
-    parameters, finds the nearest stations, converts units, and reshapes data
-    for the 'gRs' package.
+    packages, with time averaging by 'openair'. Also lists and maps sites
+    (with 'mapgl'), lists parameters, finds the nearest stations, converts
+    units, and reshapes data for the 'gRs' package.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -32,7 +32,9 @@ Suggests:
     gRs,
     jsonlite,
     knitr,
+    mapgl,
     rmarkdown,
+    sf,
     testthat (>= 3.0.0),
     withr
 VignetteBuilder: knitr
