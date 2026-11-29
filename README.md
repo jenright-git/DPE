@@ -1,13 +1,13 @@
 # DPE
 
-An R client for the New South Wales **Department of Planning, Industry and
-Environment (DPIE) Air Quality API**. It lets you download air quality and
-meteorological observations by selecting monitoring stations (by ID **or**
-name), pollutants and a date range, and returns an analysis-ready tibble.
+Import NSW air quality and meteorological data straight into
+[openair](https://openair-project.github.io/book/).
 
-The API is documented in the *Air Quality Application Programming Interface
-(API) User Guide* and exposed at
-<https://data.airquality.nsw.gov.au/docs/index.html>.
+DPE is an R client for the **NSW Air Quality API**, run by the NSW Department of
+Climate Change, Energy, the Environment and Water (DCCEEW; formerly DPE/DPIE).
+Name a site and a period and you get hourly data with one column per pollutant
+or met variable, laid out the way openair and
+[worldmet](https://openair-project.github.io/worldmet/) expect.
 
 ## Installation
 
@@ -16,112 +16,167 @@ The API is documented in the *Air Quality Application Programming Interface
 remotes::install_github("jenright-git/DPE")
 ```
 
-Requires R (>= 4.1) and depends on [httr2](https://httr2.r-lib.org),
-[tibble](https://tibble.tidyverse.org) and [rlang](https://rlang.r-lib.org).
-
-## Functions
-
-All data-fetching functions use the `get_` prefix, mirroring the API's own
-endpoint names.
-
-| Function | API endpoint | Purpose |
-|---|---|---|
-| `get_sites()` | `get_SiteDetails` | List monitoring sites (id, name, coordinates, region) |
-| `get_parameters()` | `get_ParameterDetails` | List parameters and their valid category/subcategory/frequency combinations |
-| `get_observations()` | `get_Observations` | Download observations |
-
-## Usage
+## Quick start
 
 ```r
 library(DPE)
-
-# What sites and pollutants are available?
-get_sites()
-get_parameters()
-
-# Historical hourly PM10 for two sites - one chosen by name, one by ID
-obs <- get_observations(
-  sites      = c("Rozelle", 336),
-  parameters = "PM10",
-  start_date = "2018-12-05",
-  end_date   = "2018-12-06"
-)
-
-# Multiple pollutants over a date range
-get_observations(
-  sites      = "Rozelle",
-  parameters = c("PM2.5", "OZONE"),
-  start_date = as.Date("2023-01-01"),
-  end_date   = as.Date("2023-01-31")
-)
-
-# Current real-time hourly data (dates are ignored)
-get_observations(sites = "Rozelle", parameters = "PM2.5", current = TRUE)
-```
-
-### Choosing categories
-
-By default `get_observations()` returns **hourly averages**. To request other
-statistics - daily averages, daily maximums, site or regional Air Quality
-Categories, etc. - override `categories`, `subcategories` and (optionally)
-`frequency`. Use `get_parameters()` to find valid combinations.
-
-```r
-# Daily maximum values
-get_observations(
-  sites         = "Rozelle",
-  parameters    = "OZONE",
-  start_date    = "2023-01-01",
-  end_date      = "2023-01-31",
-  categories    = "Maximums",
-  subcategories = "Daily"
-)
-```
-
-## Output
-
-`get_observations()` returns a tibble with one row per observation:
-
-| Column | Description |
-|---|---|
-| `site_id`, `site_name` | Monitoring site |
-| `date` | `POSIXct` at the **start** of the averaging hour, AEST (fixed UTC+10) |
-| `hour`, `hour_description` | Raw hour fields from the API |
-| `parameter_code`, `parameter_description`, `units` | The measured parameter |
-| `category`, `subcategory`, `frequency` | Statistic descriptors |
-| `value` | The recorded/calculated value |
-| `air_quality_category` | Good / Fair / Poor / Very Poor / Extremely Poor |
-| `determining_pollutant` | Pollutant that determined the AQC (where applicable) |
-
-### Works with openair
-
-The timestamp column is named `date` and stored as `POSIXct` in a single fixed
-timezone (AEST, UTC+10, no daylight saving) - exactly the convention the
-[openair](https://davidcarslaw.github.io/openair/) package expects. Results
-drop straight into openair for analysis and plotting:
-
-```r
-obs <- get_observations(
-  sites      = "Rozelle",
-  parameters = c("PM2.5", "NO2"),
-  start_date = "2023-01-01",
-  end_date   = "2023-01-31"
-)
-
 library(openair)
-timeVariation(obs, pollutant = "value")     # diurnal / weekly patterns
-timeAverage(obs, avg.time = "day")          # daily means
-selectByDate(obs, month = 1)                # date filtering
+
+# Everything Rozelle measures in 2018: pollutants and meteorology
+aq <- import_dpe("Rozelle", year = 2018)
+
+polarPlot(aq, pollutant = "pm10")
+timeVariation(aq, pollutant = c("no2", "o3"))
+windRose(aq)
 ```
+
+The result looks like this:
+
+```
+# A tibble: 8,760 x 20
+  date                site     code latitude longitude    ws    wd    sd air_temp    rh  rain solar  pm10  pm25 ...
+  <dttm>              <chr>   <int>    <dbl>     <dbl> <dbl> <dbl> <dbl>    <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
+1 2018-01-01 00:00:00 ROZELLE    39    -33.9      151.  ...
+```
+
+- `date` is a `POSIXct` marking the **start** of each hour, in AEST (fixed
+  UTC+10, as NSW reports year-round; no daylight-saving gaps).
+- `site` is the site name, `code` the numeric site ID; `latitude` / `longitude`
+  locate it.
+- Meteorology comes first (`ws`, `wd`, `sd`, `air_temp`, `rh`, `rain`,
+  `solar`), then pollutants (`pm10`, `pm25`, `neph`, `o3`, `no`, `no2`, `co`,
+  `so2`, ...). Parameters a site doesn't measure are absent.
+- Units are kept in `attr(aq, "units")`.
+
+## Choosing sites
+
+```r
+get_sites()                        # every site: ID, name, coordinates, region
+nearest_sites(-32.93, 151.78)      # the 5 nearest a point (here Newcastle)
+
+import_dpe(c("Rozelle", 336), year = 2018)   # names and IDs can be mixed
+```
+
+Names are matched case-insensitively. An exact name wins; otherwise a unique
+part of a name is enough (`"Rozel"` finds `ROZELLE`), and an ambiguous one
+lists the candidates.
+
+## Choosing dates
+
+Use `year` for whole years, or `start` / `end`. Both ends are **inclusive**, and
+a bound can be as coarse or fine as you like:
+
+| You write | You get |
+|---|---|
+| `year = 2018` | 1 Jan - 31 Dec 2018 |
+| `year = 2015:2020` | six whole years |
+| `start = "2018-06", end = "2018-08"` | 1 June - 31 August 2018 |
+| `start = "15/06/2018", end = "2018-06-30"` | 15 - 30 June 2018 (dd/mm/yyyy or yyyy-mm-dd) |
+| `start = "2024"` | 1 Jan 2024 to today |
+| `start = as.Date(...)`, `as.POSIXct(...)` | as given |
+
+Long periods are downloaded in chunks of up to a year, with a progress bar. If
+one chunk fails, the rest are still returned with a warning.
+
+## Choosing pollutants
+
+`pollutant = "all"` (the default) downloads everything. Narrow it with the
+groups `"met"` and `"aq"`, or name parameters the openair way or by API code:
+
+```r
+import_dpe("Rozelle", year = 2018, pollutant = "met")
+import_dpe("Rozelle", year = 2018, pollutant = c("pm10", "pm25", "ws", "wd"))
+import_dpe("Rozelle", year = 2018, pollutant = c("met", "PM2.5"))
+```
+
+| openair name | API code | Parameter |
+|---|---|---|
+| `ws`, `wd`, `sd` | `WSP`, `WDR`, `SD1` | Wind speed, direction, sigma-theta |
+| `air_temp`, `rh` | `TEMP`, `HUMID` | Temperature, relative humidity |
+| `rain`, `solar` | `RAIN`, `SOLAR` | Rainfall, solar radiation |
+| `pm10`, `pm25` | `PM10`, `PM2.5` | Particulate matter |
+| `pm10d`, `pm25d`, `tspd` | `PM10d`, `PM2.5d`, `TSPd` | Dustwatch particles |
+| `neph` | `NEPH` | Nephelometer (visibility) |
+| `o3`, `no`, `no2`, `co`, `so2`, `nh3` | `OZONE`, `NO`, `NO2`, `CO`, `SO2`, `NH3` | Gases |
+
+## Averaging (by openair)
+
+The API supplies hourly averages. Coarser averages are calculated by
+`openair::timeAverage()`, so wind direction is vector-averaged and data-capture
+thresholds are available:
+
+```r
+daily <- import_dpe("Rozelle", year = 2018, avg.time = "day", data.thresh = 75)
+monthly_max <- import_dpe("Rozelle", year = 2018, pollutant = "pm10",
+                          avg.time = "month", statistic = "max")
+```
+
+Any further `timeAverage()` argument can be passed the same way. Rainfall is
+always **summed**, whatever `statistic` the other columns use, so daily `rain`
+is the daily total alongside daily mean PM10 and wind. The same averaging is
+available on data you already have via `time_average_rain_sum()`:
+
+```r
+aq <- import_dpe("Rozelle", year = 2018)
+# Daily means; rain = daily totals
+daily <- time_average_rain_sum(aq, "day", data.thresh = 75)
+# Monthly maxima; rain = monthly totals
+monthly <- time_average_rain_sum(aq, "month", statistic = "max")
+# Plain openair behaviour: mean hourly rain
+time_average_rain_sum(aq, "day", sum.vars = NULL)
+```
+
+`sum.vars` (default `"rain"`) names the columns that are always summed. A
+period with no rain data is `NA`, not 0; with `data.thresh`, a period above the
+threshold is the sum of the measured hours.
+
+## Units
+
+NSW reports gases in pphm. Convert on import or afterwards:
+
+```r
+aq <- import_dpe("Rozelle", year = 2018, units = c(o3 = "ppb", no2 = "ppb"))
+aq <- convert_units(aq, co = "mg/m3", air_temp = "degF")
+```
+
+Mass <-> mixing-ratio conversions use each gas's molar mass at 25 degC and
+101.325 kPa (configurable); impossible conversions, such as PM2.5 to ppb, are
+errors.
+
+## gRs
+
+`as_grs()` reshapes the data into the long layout used by the gRs package:
+
+```r
+daily <- import_dpe("Rozelle", year = 2015:2020, pollutant = "aq", avg.time = "day")
+gRs::summary_stats(as_grs(daily))
+```
+
+## Lower-level functions
+
+| Function | Purpose |
+|---|---|
+| `get_observations()` | Long-format download using the API's own codes; also the API's official statistics (daily maximums, rolling averages, exceedance counts, Air Quality Categories) and current real-time data (`current = TRUE`) |
+| `as_openair()` | Reshape `get_observations()` output to the wide openair layout |
+| `get_parameters()` | Every parameter and its valid category / subcategory / frequency |
+| `get_sites()` | Every monitoring site |
+
+```r
+# Official ozone daily maximums for 2018
+get_observations("Chullora", "OZONE", year = 2018,
+                 categories = "Maximums", subcategories = "Daily")
+```
+
+Site and parameter lists are cached for the R session; pass `refresh = TRUE` to
+refetch.
 
 ## Notes
 
-- Site details are cached per R session; pass `refresh = TRUE` to `get_sites()`
-  or `get_parameters()` to force a refresh.
-- Unknown parameter codes produce a warning (not an error), so a transient
-  reference-data mismatch never blocks a download.
+- Requests to the API carry a large fixed cost, mostly for the pollutant
+  parameters: a year of everything for one site takes about a minute and a
+  half, and meteorology alone is much faster.
+- The API documentation is at <https://data.airquality.nsw.gov.au/docs/index.html>.
 
 ## License
 
-MIT. Air quality data is © State of NSW and the Department of Planning,
-Industry and Environment, licensed under CC BY 4.0.
+MIT. Air quality data is (c) State of NSW, licensed under CC BY 4.0.

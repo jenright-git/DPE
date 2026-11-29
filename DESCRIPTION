@@ -1,28 +1,41 @@
 Package: DPE
-Title: Download NSW Air Quality Data from the DPIE Air Quality API
-Version: 0.1.0
+Title: Import NSW Air Quality and Meteorological Data for 'openair'
+Version: 0.2.0
 Authors@R:
     person("James", "Enright", email = "jamesenright43@gmail.com",
            role = c("aut", "cre"))
-Description: A lightweight client for the New South Wales Department of Planning,
-    Industry and Environment (DPIE) Air Quality Application Programming
-    Interface (API). Provides functions to list monitoring sites and measured
-    parameters, and to download air quality and meteorological observations by
-    selecting stations (by numeric ID or by name), pollutants and a date range.
-    Observations are returned as an analysis-ready tibble.
+Description: A client for the New South Wales Air Quality Application
+    Programming Interface (API), run by the NSW Department of Climate Change,
+    Energy, the Environment and Water (DCCEEW; formerly the Department of
+    Planning and Environment, DPE). Downloads hourly air pollutant and
+    meteorological observations by site name or ID and a simply specified
+    period, returned in the layout used by the 'openair' and 'worldmet'
+    packages, with time averaging by 'openair'. Also lists sites and
+    parameters, finds the nearest stations, converts units, and reshapes data
+    for the 'gRs' package.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
-URL: https://data.airquality.nsw.gov.au/docs/index.html
+URL: https://github.com/jenright-git/DPE,
+    https://data.airquality.nsw.gov.au/docs/index.html
+BugReports: https://github.com/jenright-git/DPE/issues
 Imports:
+    cli,
     httr2,
-    tibble,
-    rlang
-Suggests:
     openair,
+    rlang,
+    stats,
+    tibble,
+    utils
+Suggests:
+    gRs,
+    jsonlite,
+    knitr,
+    rmarkdown,
     testthat (>= 3.0.0),
     withr
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Depends:
     R (>= 4.1)

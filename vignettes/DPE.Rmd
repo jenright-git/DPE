@@ -1,0 +1,99 @@
+---
+title: "NSW air quality data with openair"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{NSW air quality data with openair}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+# These examples call the live NSW Air Quality API, so they are not run when
+# the vignette is built.
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+```{r}
+library(DPE)
+library(openair)
+```
+
+## Find a station
+
+```{r}
+get_sites()
+
+# The stations nearest a project site (here Newcastle)
+near <- nearest_sites(-32.93, 151.78)
+near
+```
+
+## Download everything for a year
+
+`import_dpe()` returns hourly data with one column per pollutant or met
+variable, ready for openair:
+
+```{r}
+aq <- import_dpe("Rozelle", year = 2018)
+aq
+attr(aq, "units")
+
+polarPlot(aq, pollutant = "pm10")
+pollutionRose(aq, pollutant = "pm25")
+timeVariation(aq, pollutant = c("no2", "o3"), normalise = TRUE)
+```
+
+## Several sites, part of a year, meteorology only
+
+```{r}
+met <- import_dpe(c("Rozelle", "Chullora"), start = "2018-06", end = "2018-08",
+                  pollutant = "met")
+windRose(met, type = "site")
+```
+
+## Averaging with openair
+
+Averaging is done by `openair::timeAverage()`. Wind direction is
+vector-averaged, and `data.thresh` sets a minimum data capture:
+
+```{r}
+daily <- import_dpe("Rozelle", year = 2018,
+                    pollutant = c("pm10", "pm25", "ws", "wd"),
+                    avg.time = "day", data.thresh = 75)
+calendarPlot(daily, pollutant = "pm10")
+```
+
+The same works on data you already have:
+
+```{r}
+monthly <- timeAverage(aq, avg.time = "month", type = "site")
+```
+
+## Units
+
+```{r}
+aq <- convert_units(aq, o3 = "ppb", co = "mg/m3", air_temp = "degF")
+attr(aq, "units")
+
+# Impossible conversions are errors, not wrong numbers
+try(convert_units(aq, pm25 = "ppb"))
+```
+
+## The API's own statistics
+
+`get_observations()` gives long-format data using the API's codes, including
+official statistics such as daily maximums of rolling averages:
+
+```{r}
+o3_max <- get_observations("Chullora", "OZONE", year = 2018,
+                           categories = "Maximums", subcategories = "Daily")
+```
+
+## gRs
+
+```{r}
+daily_aq <- import_dpe("Rozelle", year = 2015:2020, pollutant = "aq",
+                       avg.time = "day")
+grs <- as_grs(daily_aq)
+gRs::summary_stats(grs)
+```

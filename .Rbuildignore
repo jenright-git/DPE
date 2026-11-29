@@ -7,3 +7,4 @@
 ^\.claude$
 ^\.vscode$
 ^Untitled.*\.R$
+^Claude\.md$
