@@ -1,30 +1,5 @@
 # Small internal helpers shared across the package.
 
-# Coerce a user-supplied date (Date object or "YYYY-MM-DD" string) to the ISO
-# date string the API expects. `arg` names the argument for error messages.
-.coerce_date <- function(x, arg) {
-  if (inherits(x, "Date")) {
-    return(format(x, "%Y-%m-%d"))
-  }
-  if (is.character(x) && length(x) == 1L) {
-    parsed <- as.Date(x, format = "%Y-%m-%d")
-    if (is.na(parsed)) {
-      rlang::abort(
-        sprintf(
-          "`%s` must be a Date or a 'YYYY-MM-DD' string, not '%s'.",
-          arg,
-          x
-        )
-      )
-    }
-    return(format(parsed, "%Y-%m-%d"))
-  }
-  rlang::abort(sprintf(
-    "`%s` must be a single Date or 'YYYY-MM-DD' string.",
-    arg
-  ))
-}
-
 # Convert a scalar field across a list of JSON records into an atomic vector,
 # mapping NULL/absent entries to `default`. Uses unlist() so that JSON numbers
 # (always parsed as doubles) and NA fills promote to a common type; callers wrap

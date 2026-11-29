@@ -46,3 +46,61 @@ sample_records <- function() {
     )
   )
 }
+
+# Seed the parameter cache so .validate_parameters() needs no network.
+seed_params <- function(env = parent.frame()) {
+  cache <- DPE:::.aq_cache
+  old <- cache$parameters
+  cache$parameters <- tibble::tibble(
+    parameter_code = DPE:::.hourly_params
+  )
+  withr::defer(cache$parameters <- old, envir = env)
+  invisible(cache)
+}
+
+# Replace the HTTP layer for the rest of the test: every request is answered
+# with `records` (as JSON) and its JSON body is recorded. `respond` may instead
+# be a function(body) returning the records for that request (or an
+# httr2::response(), e.g. to simulate a failure). Returns an
+# environment whose `bodies` list holds each request body, in order.
+mock_api <- function(records = list(), respond = NULL, env = parent.frame()) {
+  seen <- new.env()
+  seen$bodies <- list()
+  httr2::local_mocked_responses(function(req) {
+    body <- req$body$data
+    seen$bodies[[length(seen$bodies) + 1L]] <- body
+    out <- if (is.function(respond)) respond(body) else records
+    if (inherits(out, "httr2_response")) return(out)
+    json <- jsonlite::toJSON(out, auto_unbox = TRUE, null = "null")
+    httr2::response(
+      status_code = 200L,
+      headers = list(`Content-Type` = "application/json"),
+      body = charToRaw(as.character(json))
+    )
+  }, env = env)
+  seen
+}
+
+# get_Observations-style records: one per code x hour for one site and day.
+# `value(code, hour)` gives each value.
+make_records <- function(codes, site = 39, date = "2018-12-05", hours = 1:2,
+                         value = function(code, hour) hour) {
+  units <- c(PM10 = "µg/m³", WSP = "m/s", WDR = "°",
+             OZONE = "pphm", TEMP = "°C")
+  recs <- list()
+  for (code in codes) {
+    for (h in hours) {
+      recs[[length(recs) + 1L]] <- list(
+        Site_Id = site,
+        Parameter = list(
+          ParameterCode = code, ParameterDescription = paste(code, "description "),
+          Units = unname(units[code]), Category = "Averages",
+          SubCategory = "Hourly", Frequency = "Hourly average"
+        ),
+        Date = date, Hour = h, HourDescription = "", Value = value(code, h),
+        AirQualityCategory = NULL, DeterminingPollutant = NULL
+      )
+    }
+  }
+  recs
+}

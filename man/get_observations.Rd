@@ -2,17 +2,19 @@
 % Please edit documentation in R/observations.R
 \name{get_observations}
 \alias{get_observations}
-\title{Download air quality observations}
+\title{Download air quality observations (long format)}
 \usage{
 get_observations(
   sites,
   parameters,
   start_date = NULL,
   end_date = NULL,
+  year = NULL,
   categories = "Averages",
   subcategories = "Hourly",
-  frequency = NULL,
-  current = FALSE
+  frequency = "auto",
+  current = FALSE,
+  progress = rlang::is_interactive()
 )
 }
 \arguments{
@@ -25,18 +27,34 @@ case-insensitively against \code{\link[=get_sites]{get_sites()}}.}
 \code{NO}, \code{NO2}, \code{OZONE}, \code{SO2}, \code{PM10}, \code{PM10d}, \code{PM2.5}, \code{PM2.5d}, \code{TSPd},
 \code{HUMID}, \code{RAIN}, \code{SOLAR}, \code{TEMP}, \code{SD1}, \code{WDR}, \code{WSP}.}
 
-\item{start_date, end_date}{Start and end of the query period, as \code{Date}
-objects or \code{"YYYY-MM-DD"} strings. Required unless \code{current = TRUE}.}
+\item{start_date, end_date}{Start and end of the query period. Each may be a
+year (\code{2018}), a month (\code{"2018-06"} or \code{"06/2018"}), a day (\code{"2018-06-15"}
+or \code{"15/06/2018"}), a \code{Date} or a \code{POSIXct}. A start means the first day
+of the period it names and an end the last day, so
+\verb{start_date = "2018-06", end_date = "2018-08"} covers June to August
+inclusive. \code{end_date} defaults to today.}
+
+\item{year}{Alternative to \code{start_date} / \code{end_date}: one or more whole
+calendar years, e.g. \code{2018} or \code{2015:2020}.}
 
 \item{categories, subcategories}{Character vectors selecting the statistical
-category and time period. Defaults give hourly averages.}
+category and time period. Defaults give hourly averages. Values are
+matched case-insensitively against \code{\link[=get_parameters]{get_parameters()}}, and the API's
+spelling of the exceedance category, \code{"Exceedences"}, may also be written
+\code{"Exceedances"}. Unrecognised values trigger a warning, because the API
+returns no data for them rather than an error.}
 
-\item{frequency}{Optional character vector further restricting the frequency
-(e.g. \code{"Hourly average"}). When \code{NULL} (default) it is omitted from the
-query, returning all frequencies for the chosen category/subcategory.}
+\item{frequency}{Character vector further restricting the frequency (e.g.
+\code{"Hourly average"}). The default, \code{"auto"}, requests \code{"Hourly average"}
+for the default hourly averages - so PM10 and PM2.5 don't also return
+their 24-hour rolling averages - and every frequency for any other
+category / subcategory. \code{NULL} always returns every frequency.}
 
 \item{current}{Logical. If \code{TRUE}, ignore the dates and return the current
 real-time hourly observations for the selected sites and parameters.}
+
+\item{progress}{Logical. Show a progress bar when downloading several
+years? Defaults to \code{TRUE} in interactive sessions.}
 }
 \value{
 A \link[tibble:tibble]{tibble} with one row per observation and columns:
@@ -44,26 +62,31 @@ A \link[tibble:tibble]{tibble} with one row per observation and columns:
 \code{hour_description}, \code{parameter_code}, \code{parameter_description}, \code{units},
 \code{category}, \code{subcategory}, \code{frequency}, \code{value}, \code{air_quality_category} and
 \code{determining_pollutant}. \code{latitude} and \code{longitude} are the site's
-coordinates (looked up from \code{\link[=get_sites]{get_sites()}}), so the result carries the
-spatial reference needed by openair mapping functions. \code{date} is a
-\code{POSIXct} naming the \strong{start} of the
-averaging hour in Australian Eastern Standard Time (fixed UTC+10, no
-daylight saving) - the column name and convention expected by the
-\pkg{openair} package, so the result can be passed straight to
-\code{openair::timeVariation()}, \code{openair::timeAverage()}, and similar.
+coordinates (looked up from \code{\link[=get_sites]{get_sites()}}). \code{date} is a \code{POSIXct} naming
+the \strong{start} of the averaging hour in Australian Eastern Standard Time
+(fixed UTC+10, no daylight saving) - the column name and convention
+expected by the \pkg{openair} package.
 }
 \description{
-Downloads air quality and meteorological observations from the DPIE Air
-Quality API (\code{get_Observations} endpoint). Stations may be selected by numeric
-site ID or by site name (see \code{\link[=get_sites]{get_sites()}}), and pollutants by their parameter
-code (see \code{\link[=get_parameters]{get_parameters()}}).
+The low-level download: observations from the NSW Air Quality API
+(\code{get_Observations} endpoint), one row per site, hour and parameter, using
+the API's own parameter codes and statistic categories. For an
+openair-ready, one-column-per-pollutant data frame use \code{\link[=import_dpe]{import_dpe()}}.
 }
 \details{
-By default the function requests hourly averages (\code{categories = "Averages"},
-\code{subcategories = "Hourly"}). Other combinations - daily averages, maximums,
-site/regional Air Quality Categories, and so on - can be requested by
-overriding \code{categories}, \code{subcategories} and \code{frequency}; consult
-\code{\link[=get_parameters]{get_parameters()}} for the valid combinations.
+Stations may be selected by numeric site ID or by site name (see
+\code{\link[=get_sites]{get_sites()}}), and pollutants by their parameter code (see
+\code{\link[=get_parameters]{get_parameters()}}). By default the function requests hourly averages
+(\code{categories = "Averages"}, \code{subcategories = "Hourly"}). The API's other
+official statistics - daily averages, maximums, exceedance counts, site and
+regional Air Quality Categories - can be requested by overriding
+\code{categories}, \code{subcategories} and \code{frequency}; consult \code{\link[=get_parameters]{get_parameters()}}
+for the valid combinations. To average hourly data yourself, use
+\code{openair::timeAverage()} (or \code{import_dpe(avg.time = ...)}).
+
+Long periods are downloaded in chunks of at most a year, with a progress
+bar. If one chunk fails among several, it is skipped with a warning and the
+rest are returned.
 }
 \examples{
 \dontrun{
@@ -75,7 +98,14 @@ get_observations(
   end_date   = "2018-12-06"
 )
 
+# A whole year of ozone daily maximums (an official API statistic)
+get_observations("Chullora", "OZONE", year = 2018,
+                 categories = "Maximums", subcategories = "Daily")
+
 # Current real-time PM2.5
 get_observations(sites = "Rozelle", parameters = "PM2.5", current = TRUE)
 }
+}
+\seealso{
+\code{\link[=import_dpe]{import_dpe()}} for the openair-ready download.
 }
