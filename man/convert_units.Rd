@@ -7,8 +7,8 @@
 convert_units(x, ..., molar_mass = NULL, ref_temp = 25, ref_pressure = 101.325)
 }
 \arguments{
-\item{x}{A wide, openair-ready data frame from \code{\link[=as_openair]{as_openair()}} or
-\code{\link[=get_openair]{get_openair()}} (carrying a \code{"units"} attribute), a long observations tibble
+\item{x}{A wide, openair-ready data frame from \code{\link[=import_dpe]{import_dpe()}} or
+\code{\link[=as_openair]{as_openair()}} (carrying a \code{"units"} attribute), a long observations tibble
 from \code{\link[=get_observations]{get_observations()}}, or a named list of wide frames, in which case
 each requested column is converted in every frame that contains it.}
 
@@ -32,7 +32,7 @@ updated; a list in, a list out.
 }
 \description{
 Rescales one or more measurement columns of a wide data frame from
-\code{\link[=as_openair]{as_openair()}} / \code{\link[=get_openair]{get_openair()}} into the units you ask for, and updates the
+\code{\link[=import_dpe]{import_dpe()}} / \code{\link[=as_openair]{as_openair()}} into the units you ask for, and updates the
 frame's \code{"units"} attribute to match. Each conversion is checked: if it is not
 physically possible - an unrecognised unit, incompatible quantities (e.g. wind
 speed to a temperature), or a mass-concentration to volume-mixing-ratio change
@@ -49,16 +49,18 @@ no, co, so2, nh3, h2s, co2, ch4), using the ideal-gas molar volume at
 \code{ref_temp} / \code{ref_pressure}. Supply \code{molar_mass} to add or override gases.
 \item \strong{Temperature}: \code{degc}, \code{degf}, \code{k}.
 \item \strong{Wind speed}: \code{m/s}, \code{km/h}, \code{mph}, \code{knot}.
-\item \strong{Angle} (\code{deg}, \code{rad}), \strong{fraction} (\code{percent}, \code{fraction}) and
-\strong{length/rain} (\code{mm}, \code{cm}, \code{m}).
+\item \strong{Angle} (\code{deg}, \code{rad}), \strong{fraction} (\code{percent}, \code{fraction}),
+\strong{length/rain} (\code{mm}, \code{cm}, \code{m}; the API's \code{mm/m2} is read as \code{mm}) and
+\strong{irradiance} (\code{W/m2}, \code{kW/m2}).
 }
 
-Unit strings are matched flexibly, so \code{"ug/m3"}, \code{"µg/m³"} and
-\code{"ugm-3"} are all understood, as are \code{"degC"}, \code{"°C"} and \code{"celsius"}.
+Unit strings are matched flexibly, so \code{"ug/m3"}, the micro-sign and superscript
+form of the same, and \code{"ugm-3"} are all understood, as are \code{"degC"}, the degree-sign
+form and \code{"celsius"}.
 
 Works on either shape the package produces:
 \itemize{
-\item the \strong{wide} frame from \code{\link[=as_openair]{as_openair()}} / \code{\link[=get_openair]{get_openair()}} (units in an
+\item the \strong{wide} frame from \code{\link[=import_dpe]{import_dpe()}} / \code{\link[=as_openair]{as_openair()}} (units in an
 \code{attr(x, "units")} attribute, one column per parameter), and
 \item the \strong{long} tibble from \code{\link[=get_observations]{get_observations()}} (a \code{value} column tagged by
 \code{parameter_code}, with units in a \code{units} column). Only the rows for the
@@ -67,12 +69,8 @@ requested parameters are rescaled, and their \code{units} column is updated.
 }
 \examples{
 \dontrun{
-aq <- get_openair(
-  sites      = "Rozelle",
-  parameters = c("OZONE", "CO", "PM2.5"),
-  start_date = "2018-12-05",
-  end_date   = "2018-12-06"
-)
+aq <- import_dpe("Rozelle", start = "2018-12-05", end = "2018-12-06",
+                 pollutant = c("o3", "co", "pm25"))
 # Ozone pphm -> ppb, CO ppm -> mg/m3, PM2.5 ug/m3 -> mg/m3.
 aq <- convert_units(aq, o3 = "ppb", co = "mg/m3", pm25 = "mg/m3")
 attr(aq, "units")
@@ -82,6 +80,6 @@ try(convert_units(aq, pm25 = "ppb"))
 }
 }
 \seealso{
-\code{\link[=as_openair]{as_openair()}} and \code{\link[=get_openair]{get_openair()}}, which produce the frames this
+\code{\link[=import_dpe]{import_dpe()}} and \code{\link[=as_openair]{as_openair()}}, which produce the frames this
 converts.
 }

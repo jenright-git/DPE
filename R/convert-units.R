@@ -45,6 +45,8 @@
   "mm"       = list(dim = "length",       factor = 1),
   "cm"       = list(dim = "length",       factor = 10),
   "m"        = list(dim = "length",       factor = 1e3),
+  "w/m2"     = list(dim = "irradiance",   factor = 1),
+  "kw/m2"    = list(dim = "irradiance",   factor = 1e3),
   "degc"     = list(dim = "temperature",  factor = NA_real_),
   "degf"     = list(dim = "temperature",  factor = NA_real_),
   "k"        = list(dim = "temperature",  factor = NA_real_)
@@ -71,6 +73,10 @@
   "percent" = "percent", "%" = "percent", "pct" = "percent",
   "fraction" = "fraction",
   "mm" = "mm", "cm" = "cm", "m" = "m",
+  # The API reports rain as "mm/m2" (litres per square metre), which is a depth
+  # in mm.
+  "mm/m2" = "mm", "l/m2" = "mm",
+  "w/m2" = "w/m2", "wm-2" = "w/m2", "kw/m2" = "kw/m2", "kwm-2" = "kw/m2",
   "degc" = "degc", "c" = "degc", "celsius" = "degc", "degreescelsius" = "degc",
   "degf" = "degf", "f" = "degf", "fahrenheit" = "degf",
   "k" = "k", "kelvin" = "k"
@@ -84,10 +90,11 @@
     return(NA_character_)
   }
   x <- tolower(trimws(u))
-  x <- gsub("µ|μ", "u", x)   # micro sign / Greek mu -> u
-  x <- gsub("³", "3", x)          # superscript three -> 3
-  x <- gsub("²", "2", x)          # superscript two   -> 2
-  x <- gsub("°", "deg", x)        # degree sign -> "deg" (so "degC" -> "degc")
+  # Unicode escapes keep the package source ASCII-only (an R CMD check rule).
+  x <- gsub("\u00b5|\u03bc", "u", x)  # micro sign / Greek mu -> u
+  x <- gsub("\u00b3", "3", x)          # superscript three -> 3
+  x <- gsub("\u00b2", "2", x)          # superscript two   -> 2
+  x <- gsub("\u00b0", "deg", x)        # degree sign -> "deg" (so "degC" -> "degc")
   x <- gsub("[\\^[:space:]]+", "", x)  # drop carets and whitespace
   hit <- .unit_synonyms[x]
   if (is.na(hit)) x else unname(hit)
@@ -182,7 +189,7 @@
 #' Convert the units of an openair-ready data frame
 #'
 #' Rescales one or more measurement columns of a wide data frame from
-#' [as_openair()] / [get_openair()] into the units you ask for, and updates the
+#' [import_dpe()] / [as_openair()] into the units you ask for, and updates the
 #' frame's `"units"` attribute to match. Each conversion is checked: if it is not
 #' physically possible - an unrecognised unit, incompatible quantities (e.g. wind
 #' speed to a temperature), or a mass-concentration to volume-mixing-ratio change
@@ -197,21 +204,23 @@
 #'   `ref_temp` / `ref_pressure`. Supply `molar_mass` to add or override gases.
 #' * **Temperature**: `degc`, `degf`, `k`.
 #' * **Wind speed**: `m/s`, `km/h`, `mph`, `knot`.
-#' * **Angle** (`deg`, `rad`), **fraction** (`percent`, `fraction`) and
-#'   **length/rain** (`mm`, `cm`, `m`).
+#' * **Angle** (`deg`, `rad`), **fraction** (`percent`, `fraction`),
+#'   **length/rain** (`mm`, `cm`, `m`; the API's `mm/m2` is read as `mm`) and
+#'   **irradiance** (`W/m2`, `kW/m2`).
 #'
-#' Unit strings are matched flexibly, so `"ug/m3"`, `"µg/m³"` and
-#' `"ugm-3"` are all understood, as are `"degC"`, `"°C"` and `"celsius"`.
+#' Unit strings are matched flexibly, so `"ug/m3"`, the micro-sign and superscript
+#' form of the same, and `"ugm-3"` are all understood, as are `"degC"`, the degree-sign
+#' form and `"celsius"`.
 #'
 #' Works on either shape the package produces:
-#' * the **wide** frame from [as_openair()] / [get_openair()] (units in an
+#' * the **wide** frame from [import_dpe()] / [as_openair()] (units in an
 #'   `attr(x, "units")` attribute, one column per parameter), and
 #' * the **long** tibble from [get_observations()] (a `value` column tagged by
 #'   `parameter_code`, with units in a `units` column). Only the rows for the
 #'   requested parameters are rescaled, and their `units` column is updated.
 #'
-#' @param x A wide, openair-ready data frame from [as_openair()] or
-#'   [get_openair()] (carrying a `"units"` attribute), a long observations tibble
+#' @param x A wide, openair-ready data frame from [import_dpe()] or
+#'   [as_openair()] (carrying a `"units"` attribute), a long observations tibble
 #'   from [get_observations()], or a named list of wide frames, in which case
 #'   each requested column is converted in every frame that contains it.
 #' @param ... Named `column = "unit"` pairs giving the target unit for each
@@ -229,17 +238,13 @@
 #' @return `x` with the requested columns rescaled and its `"units"` attribute
 #'   updated; a list in, a list out.
 #'
-#' @seealso [as_openair()] and [get_openair()], which produce the frames this
+#' @seealso [import_dpe()] and [as_openair()], which produce the frames this
 #'   converts.
 #'
 #' @examples
 #' \dontrun{
-#' aq <- get_openair(
-#'   sites      = "Rozelle",
-#'   parameters = c("OZONE", "CO", "PM2.5"),
-#'   start_date = "2018-12-05",
-#'   end_date   = "2018-12-06"
-#' )
+#' aq <- import_dpe("Rozelle", start = "2018-12-05", end = "2018-12-06",
+#'                  pollutant = c("o3", "co", "pm25"))
 #' # Ozone pphm -> ppb, CO ppm -> mg/m3, PM2.5 ug/m3 -> mg/m3.
 #' aq <- convert_units(aq, o3 = "ppb", co = "mg/m3", pm25 = "mg/m3")
 #' attr(aq, "units")

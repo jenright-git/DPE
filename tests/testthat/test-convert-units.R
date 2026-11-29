@@ -165,3 +165,11 @@ test_that("a list of frames converts each frame that has the column", {
   # A column present in no frame errors.
   expect_error(convert_units(frames, nope = "ppb"), "any frame")
 })
+
+test_that("the API's rain and solar units are understood", {
+  x <- tibble::tibble(rain = c(10, 20), solar = c(500, 1000))
+  attr(x, "units") <- c(rain = "mm/m\u00b2", solar = "W/m\u00b2")
+  out <- convert_units(x, rain = "cm", solar = "kW/m2")
+  expect_equal(out$rain, c(1, 2))
+  expect_equal(out$solar, c(0.5, 1))
+})
