@@ -15,7 +15,7 @@ A \link[tibble:tibble]{tibble} with columns \code{parameter_code},
 \code{subcategory} and \code{frequency}.
 }
 \description{
-Retrieves the parameter (pollutant and meteorological) details from the DPIE
+Retrieves the parameter (pollutant and meteorological) details from the NSW
 Air Quality API (\code{get_ParameterDetails} endpoint). This is a useful reference
 for the valid \code{parameters}, \code{categories}, \code{subcategories} and \code{frequency}
 combinations accepted by \code{\link[=get_observations]{get_observations()}}.

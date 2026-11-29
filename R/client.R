@@ -1,4 +1,4 @@
-# Internal HTTP client for the DPIE Air Quality API.
+# Internal HTTP client for the NSW Air Quality API.
 #
 # The public data-fetching functions (get_sites(), get_parameters(),
 # get_observations()) all route their requests through the two helpers below so
@@ -11,7 +11,7 @@
 .aq_request <- function(endpoint) {
   httr2::request(.aq_base) |>
     httr2::req_url_path_append(endpoint) |>
-    httr2::req_user_agent("DPE R package (https://github.com/jenright-git)") |>
+    httr2::req_user_agent("DPE R package (https://github.com/jenright-git/DPE)") |>
     httr2::req_retry(max_tries = 3) |>
     httr2::req_error(body = .aq_error_body)
 }
@@ -23,7 +23,7 @@
     error = function(e) ""
   )
   paste0(
-    "DPIE Air Quality API request failed (HTTP ",
+    "NSW Air Quality API request failed (HTTP ",
     httr2::resp_status(resp),
     ").",
     if (nzchar(msg)) paste0("\n", msg) else ""

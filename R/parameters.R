@@ -1,6 +1,6 @@
 #' List measured parameters
 #'
-#' Retrieves the parameter (pollutant and meteorological) details from the DPIE
+#' Retrieves the parameter (pollutant and meteorological) details from the NSW
 #' Air Quality API (`get_ParameterDetails` endpoint). This is a useful reference
 #' for the valid `parameters`, `categories`, `subcategories` and `frequency`
 #' combinations accepted by [get_observations()].
@@ -24,13 +24,13 @@ get_parameters <- function(refresh = FALSE) {
   records <- .aq_get("get_ParameterDetails")
 
   params <- tibble::tibble(
-    parameter_code        = as.character(.pluck_col(records, "ParameterCode", NA_character_)),
-    parameter_description = as.character(.pluck_col(records, "ParameterDescription", NA_character_)),
-    units                 = as.character(.pluck_col(records, "Units", NA_character_)),
-    units_description     = as.character(.pluck_col(records, "UnitsDescription", NA_character_)),
-    category              = as.character(.pluck_col(records, "Category", NA_character_)),
-    subcategory           = as.character(.pluck_col(records, "SubCategory", NA_character_)),
-    frequency             = as.character(.pluck_col(records, "Frequency", NA_character_))
+    parameter_code        = .pluck_chr(records, "ParameterCode"),
+    parameter_description = .pluck_chr(records, "ParameterDescription"),
+    units                 = .pluck_chr(records, "Units"),
+    units_description     = .pluck_chr(records, "UnitsDescription"),
+    category              = .pluck_chr(records, "Category"),
+    subcategory           = .pluck_chr(records, "SubCategory"),
+    frequency             = .pluck_chr(records, "Frequency")
   )
 
   .aq_cache$parameters <- params

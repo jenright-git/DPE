@@ -14,7 +14,7 @@ A \link[tibble:tibble]{tibble} with one row per site and columns
 \code{site_id}, \code{site_name}, \code{longitude}, \code{latitude} and \code{region}.
 }
 \description{
-Retrieves the monitoring site details from the DPIE Air Quality API
+Retrieves the monitoring site details from the NSW Air Quality API
 (\code{get_SiteDetails} endpoint). The result is cached for the current R session;
 pass \code{refresh = TRUE} to force a fresh download.
 }

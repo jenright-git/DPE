@@ -3,7 +3,7 @@
 
 #' List air quality monitoring sites
 #'
-#' Retrieves the monitoring site details from the DPIE Air Quality API
+#' Retrieves the monitoring site details from the NSW Air Quality API
 #' (`get_SiteDetails` endpoint). The result is cached for the current R session;
 #' pass `refresh = TRUE` to force a fresh download.
 #'
@@ -26,10 +26,10 @@ get_sites <- function(refresh = FALSE) {
 
   sites <- tibble::tibble(
     site_id = as.integer(.pluck_col(records, "Site_Id", NA_integer_)),
-    site_name = as.character(.pluck_col(records, "SiteName", NA_character_)),
+    site_name = .pluck_chr(records, "SiteName"),
     longitude = as.numeric(.pluck_col(records, "Longitude", NA_real_)),
     latitude = as.numeric(.pluck_col(records, "Latitude", NA_real_)),
-    region = as.character(.pluck_col(records, "Region", NA_character_))
+    region = .pluck_chr(records, "Region")
   )
 
   .aq_cache$sites <- sites

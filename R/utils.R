@@ -36,3 +36,9 @@
   })
   unlist(vals, use.names = FALSE)
 }
+
+# A character field across records, with the API's stray leading/trailing
+# spaces removed (e.g. "Wind Speed (10m)  ").
+.pluck_chr <- function(records, name) {
+  trimws(as.character(.pluck_col(records, name, NA_character_)))
+}
