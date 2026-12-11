@@ -57,3 +57,23 @@ test_that("as_grs validates its input", {
   expect_error(as_grs(list()), "must be a data frame")
   expect_error(as_grs(tibble::tibble(x = 1)), "`date` and `site`")
 })
+
+test_that("as_grs output passes gRs's own schema check", {
+  # Runs only where an installed gRs has check_grs_schema() (gRs 0.1.0 and
+  # later). gRs's downstream workflow runs this test against each new gRs.
+  skip_if_not_installed("gRs")
+  skip_if_not(
+    exists("check_grs_schema", envir = asNamespace("gRs"), inherits = FALSE),
+    "the installed gRs has no check_grs_schema()"
+  )
+  local_mocked_bindings(get_parameters = function(...) tibble::tibble(
+    parameter_code = c("PM2.5", "WSP"),
+    parameter_description = c("PM2.5", "Wind Speed (10m)")
+  ))
+  expect_identical(gRs::check_grs_schema(as_grs(wide_frame()), error = FALSE),
+                   character())
+
+  seed_sites()
+  long <- as_grs(DPE:::.flatten_observations(sample_records()), site_id = "Hunter")
+  expect_identical(gRs::check_grs_schema(long, error = FALSE), character())
+})

@@ -38,6 +38,8 @@ Suggests:
     testthat (>= 3.0.0),
     withr
 VignetteBuilder: knitr
+Remotes:
+    jenright-git/gRs
 Config/testthat/edition: 3
 Depends:
     R (>= 4.1)
