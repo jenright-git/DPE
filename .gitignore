@@ -2,3 +2,6 @@ inst/doc
 /doc/
 /Meta/
 Claude.md
+
+# Claude Code settings for this computer only
+.claude/settings.local.json
